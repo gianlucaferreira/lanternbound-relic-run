@@ -264,7 +264,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   }
   function attack() {
     if (p.cd > 0 || status !== "play") return;
-    p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 0.48 : 0.18;
+    p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : 0.18;
     if (selectedCharacter.id === "eclides" && p.weapon === "special") {
       p.cd = 1.5;
       projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.dmg + 2, explosive: true });
@@ -815,7 +815,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         const isHammerAttack = selectedCharacter.id === "josias" && p.weapon === "special" && p.atk > 0;
         const heroSource = isHammerAttack ? selectedCharacter.sprites.rangedAttack ?? selectedCharacter.sprites.ranged : getCharacterSprite(selectedCharacter, p.weapon, p.atk > 0);
         const isEclidesBomb = selectedCharacter.id === "eclides" && p.weapon === "special";
-        const heroSprite = isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 0.25 ? SPR.heroRangedAttack : p.atk > 0.08 ? SPR.heroBombThrow : SPR.heroSpecial : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
+        const heroSprite = isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
         if (heroSprite.complete && heroSprite.naturalWidth > 0) {
           const isKayaIdleScythe = selectedCharacter.id === "kaya" && heroSource === selectedCharacter.sprites.melee;
           const height = HERO_RENDER_HEIGHT * (isKayaIdleScythe ? 1.1 : 1);
