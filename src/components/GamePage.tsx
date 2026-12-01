@@ -154,7 +154,7 @@ export function GamePage({ mode }: { mode: GameMode }) {
       <div className="pointer-events-none absolute right-5 top-32 space-y-2">
         {hud?.mode === "dungeon" && <p className="px-3 py-1 text-sm font-semibold text-primary">FASE {hud.phase} / {hud.phaseCount}</p>}
       </div>
-      <div className="pointer-events-none absolute left-5 bottom-4 space-y-2">
+      <div className="hidden pointer-events-none absolute left-5 bottom-4 space-y-2 lg:block" id="texto">
         <p className="max-w-xs bottom-0 text-xs text-muted-foreground">WASD/setas para mover · Espaço ou clique para atacar · Q alterna entre as armas do personagem · ESC para pausar{mode === "waves" && " · T para pular a espera entre ondas"}</p>
       </div>
       {hud && hud.status !== "play" && (
