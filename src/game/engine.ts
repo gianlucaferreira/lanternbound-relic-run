@@ -267,7 +267,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : 0.18;
     if (selectedCharacter.id === "eclides" && p.weapon === "special") {
       p.cd = 1.5;
-      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.dmg + 2, explosive: true });
+      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.dmg + 3, explosive: true });
       return;
     }
     const isJosiasHammer = selectedCharacter.id === "josias" && p.weapon === "special";
