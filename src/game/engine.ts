@@ -45,6 +45,7 @@ import type { Enemy, HUD, Item, Projectile, Room, GameMode } from "./types";
 import { completeDungeonRoom, generateDungeon } from "./modes/dungeon";
 import { completeWave, spawnWave } from "./modes/waves";
 import { SaladIcon } from "lucide-react";
+import { addCoffee } from "./coffee";
 
 export type { GameMode, HUD } from "./types";
 
@@ -535,7 +536,10 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       }
       if (it.kind === "guizo") { p.damageInvDuration += GUIZO_DAMAGE_INVINCIBILITY_BONUS; sayItemPickup("Guizo raro! Invencibilidade após dano aumentada!"); }
       if (it.kind === "runa") { p.meleeReachBonus += RUNA_MELEE_REACH_BONUS; sayItemPickup("Runa do Alcance! Range das armas melee aumentado!"); }
-      if (it.kind === "relic") { status = "win"; }
+      if (it.kind === "relic") {
+        if (mode === "dungeon") addCoffee();
+        status = "win";
+      }
       return false;
     });
   }

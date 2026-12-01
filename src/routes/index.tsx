@@ -5,6 +5,7 @@ import coffeeSprite from "@/assets/itens/sprite-cafe.png";
 import maskSrc from "@/assets/characters/Mascara.png"
 import { CHARACTERS, getCharacterProgress, getSelectedCharacterId } from "@/game/characters";
 import { CharacterSelectModal } from "@/components/CharacterSelectModal";
+import { getCoffeeCount } from "@/game/coffee";
 import dungeonIcon from "@/assets/menu/menu-dungeon.png"
 import wavesIcon from "@/assets/menu/menu-waves.png"
 import lojaIcon from "@/assets/menu/menu-loja.png"
@@ -29,7 +30,9 @@ function Menu() {
   const [selectedId, setSelectedId] = useState(CHARACTERS[0]!.id);
   const [selecting, setSelecting] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [coffeeCount, setCoffeeCount] = useState(0);
   useEffect(() => setSelectedId(getSelectedCharacterId()), []);
+  useEffect(() => setCoffeeCount(getCoffeeCount()), []);
   useEffect(() => {
     const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === menuRef.current);
     document.addEventListener("fullscreenchange", syncFullscreen);
@@ -97,7 +100,7 @@ function Menu() {
 
           <aside className="relic-card">
             <div className="relic-frame"><img src={coffeeSprite} alt="Relíquia do café" /></div>
-            <span className="relic-count">× 0</span>
+            <span className="relic-count">× {coffeeCount}</span>
             <span className="relic-label">DESCAFEÍNADO COLETADO</span>
             <div className="relic-divider" />
           </aside>
