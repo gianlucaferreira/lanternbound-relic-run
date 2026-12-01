@@ -66,6 +66,7 @@
 
   .mobile-joystick {
     position: relative;
+    transform: translateY(1rem);
     display: grid;
     width: clamp(6rem, 23vw, 8rem);
     aspect-ratio: 1;
@@ -117,6 +118,10 @@
 
 @media (max-width: 1024px) and (orientation: landscape),
 (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .mobile-joystick {
+    transform: translateY(5rem);
+  }
+
   .menu-page-shell .mobile-fullscreen-button {
     right: auto;
     left: max(0.75rem, env(safe-area-inset-left));
