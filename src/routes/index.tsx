@@ -89,7 +89,7 @@ function Menu() {
             <button className="menu-action" onClick={() => navigate({ to: "/waves" })}>
               <img src={wavesIcon} className="action-icon" /><span>SOBREVIVÊNCIA</span>
             </button>
-            <button className="menu-action" disabled aria-disabled="true">
+            <button className="menu-action" onClick={() => navigate({ to: "/shop" })}>
               <img src={lojaIcon} className="action-icon" /><span>Loja</span><span className="coming-soon">EM BREVE</span>
             </button>
             <div className="menu-footer-actions">

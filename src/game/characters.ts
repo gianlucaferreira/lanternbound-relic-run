@@ -39,6 +39,7 @@ import crossbowSprite from "@/assets/characters/Jeff/Itens/sprite-crossbow.png";
 import arrowSprite from "@/assets/characters/Jeff/Itens/sprite-arrow.png";
 import silverProjectileSprite from "@/assets/projetil-dourado.webp";
 import goldenProjectileSprite from "@/assets/projetil-dourado.webp";
+import { isCharacterUnlocked } from "./coffee";
 
 export type WeaponKind = "primary" | "special";
 export type WeaponStyle = "melee" | "ranged";
@@ -128,11 +129,11 @@ const isBrowser = typeof window !== "undefined";
 export function getSelectedCharacterId(): CharacterId {
   if (!isBrowser) return CHARACTERS[0]!.id;
   const saved = window.localStorage.getItem(SELECTED_KEY);
-  return CHARACTERS.some((character) => character.id === saved && character.playable) ? saved as CharacterId : CHARACTERS.find((character) => character.playable)!.id;
+  return CHARACTERS.some((character) => character.id === saved && character.playable && (character.available || isCharacterUnlocked(character.id))) ? saved as CharacterId : CHARACTERS[0]!.id;
 }
 
 export function saveSelectedCharacter(id: string) {
-  if (CHARACTERS.some((character) => character.id === id && character.playable) && isBrowser) window.localStorage.setItem(SELECTED_KEY, id);
+  if (CHARACTERS.some((character) => character.id === id && character.playable && (character.available || isCharacterUnlocked(character.id))) && isBrowser) window.localStorage.setItem(SELECTED_KEY, id);
 }
 
 export function getCharacterProgress(id: string): CharacterProgress {

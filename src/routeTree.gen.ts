@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DungeonRouteImport } from './routes/dungeon'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as WavesRouteImport } from './routes/waves'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const DungeonRoute = DungeonRouteImport.update({
   path: '/dungeon',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WavesRoute = WavesRouteImport.update({
   id: '/waves',
   path: '/waves',
@@ -32,30 +38,34 @@ const WavesRoute = WavesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dungeon': typeof DungeonRoute
+  '/shop': typeof ShopRoute
   '/waves': typeof WavesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dungeon': typeof DungeonRoute
+  '/shop': typeof ShopRoute
   '/waves': typeof WavesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dungeon': typeof DungeonRoute
+  '/shop': typeof ShopRoute
   '/waves': typeof WavesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dungeon' | '/waves'
+  fullPaths: '/' | '/dungeon' | '/shop' | '/waves'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dungeon' | '/waves'
-  id: '__root__' | '/' | '/dungeon' | '/waves'
+  to: '/' | '/dungeon' | '/shop' | '/waves'
+  id: '__root__' | '/' | '/dungeon' | '/shop' | '/waves'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DungeonRoute: typeof DungeonRoute
+  ShopRoute: typeof ShopRoute
   WavesRoute: typeof WavesRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DungeonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/waves': {
       id: '/waves'
       path: '/waves'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DungeonRoute: DungeonRoute,
+  ShopRoute: ShopRoute,
   WavesRoute: WavesRoute,
 }
 export const routeTree = rootRouteImport

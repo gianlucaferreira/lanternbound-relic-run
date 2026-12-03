@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CHARACTERS, getCharacterProgress, saveSelectedCharacter, type CharacterId } from "@/game/characters";
+import { isCharacterUnlocked } from "@/game/coffee";
 
 export function CharacterSelectModal({ currentId, onClose, onSelect }: { currentId: CharacterId; onClose: () => void; onSelect: (id: CharacterId) => void }) {
   const [index, setIndex] = useState(Math.max(0, CHARACTERS.findIndex((character) => character.id === currentId)));
@@ -26,7 +27,7 @@ export function CharacterSelectModal({ currentId, onClose, onSelect }: { current
       <p className="mt-1 text-sm text-muted-foreground">Arma principal: {character.primaryWeapon} · Arma especial: {character.specialWeapon} · Nível {progress.level}</p>
       <p className="mt-1 text-xs text-muted-foreground">Experiência: {progress.xp}/10 · Derrote inimigos para evoluir</p>
       <div className="mt-5 flex justify-center gap-1" aria-label={`Personagem ${index + 1} de ${CHARACTERS.length}`}>{CHARACTERS.map((item, itemIndex) => <span key={item.id} className={`h-1.5 w-6 rounded-full ${itemIndex === index ? "bg-primary" : "bg-muted"}`} />)}</div>
-      {character.available ? <button onClick={choose} className="mt-6 w-full rounded-md border border-primary px-6 py-3 font-sans tracking-widest text-primary transition hover:bg-primary hover:text-primary-foreground">SELECIONAR PERSONAGEM</button> : <button onClick={choose} disabled className="mt-6 w-full cursor-not-allowed rounded-md border border-primary px-6 py-3 font-sans tracking-widest text-primary transition hover:bg-primary hover:text-primary-foreground">EM BREVE</button>}
+      {(character.available || isCharacterUnlocked(character.id)) ? <button onClick={choose} className="mt-6 w-full rounded-md border border-primary px-6 py-3 font-sans tracking-widest text-primary transition hover:bg-primary hover:text-primary-foreground">SELECIONAR PERSONAGEM</button> : <button disabled className="mt-6 w-full cursor-not-allowed rounded-md border border-primary px-6 py-3 font-sans tracking-widest text-primary">COMPRE NA LOJA</button>}
     </section>
   </div>;
 }
