@@ -2,7 +2,7 @@ import jeffPortrait from "@/assets/characters/Jeff/Portrait/Jeff.png";
 import kayaPortrait from "@/assets/characters/Kaya/Portrait/Kaya.png";
 import josiasPortrait from "@/assets/characters/Josias/Portrait/Josias-po.png";
 import zhaoPortrait from "@/assets/characters/Zhao/Portrait/Zhao.png";
-import kairoPortrait from "@/assets/characters/Kairo/Kairo.png";
+import kairoPortrait from "@/assets/characters/Kairo/Portrait/Kairo.png";
 import misterPortrait from "@/assets/characters/MisterM/Mister.png";
 import ayamePortrait from "@/assets/characters/Ayame/Ayame.png";
 import eclidesPortrait from "@/assets/characters/Eclides/Portrait/Eclides.png";
