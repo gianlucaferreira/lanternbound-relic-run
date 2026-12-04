@@ -50,13 +50,13 @@ export function GamePage({ mode }: { mode: GameMode }) {
   const [characterId] = useState(getSelectedCharacterId);
   const character = CHARACTERS.find((candidate) => candidate.id === characterId) ?? CHARACTERS[0]!;
   const itemIcons: ItemIcon[] = [
-    { kind: "heart", label: "Coração", src: heartItemSrc },
+    { kind: "heart", label: "Vida", src: heartItemSrc },
     { kind: "sword", label: character.id === "eclides" ? "Pistola" : character.id === "kairo" ? "Besta" : "Arma corpo a corpo", src: character.id === "eclides" ? eclidesPistolItemSrc : character.id === "kairo" ? kairoCrossbowItemSrc : character.id === "zhao" ? knifeItemSrc : character.id === "kaya" ? scytheItemSrc : character.id === "josias" ? brassKnucklesItemSrc : swordItemSrc },
     { kind: "boots", label: "Velocidade", src: speedItemSrc },
     ...(character.id !== "eclides" ? [{ kind: "bow" as const, label: character.id === "kairo" ? "Kasino" : "Arma à distância", src: character.id === "kairo" ? kairoKasinoItemSrc : character.id === "zhao" ? bookDropSrc : character.id === "kaya" ? revolverItemSrc : character.id === "josias" ? hammerItemSrc : crossbowItemSrc }] : []),
     ...(character.id === "eclides" ? [{ kind: "bombCase" as const, label: "Maleta de bombas", src: eclidesBombCaseSrc }] : []),
     { kind: "guizo", label: "Guizo", src: guizoItemSrc },
-    { kind: "runa", label: "Runa", src: lupasItemSrc },
+    { kind: "runa", label: "Lupa", src: lupasItemSrc },
   ];
   const navigate = useNavigate();
 
