@@ -3,6 +3,13 @@ import kayaPortrait from "@/assets/characters/Kaya/Portrait/Kaya.png";
 import josiasPortrait from "@/assets/characters/Josias/Portrait/Josias-po.png";
 import zhaoPortrait from "@/assets/characters/Zhao/Portrait/Zhao.png";
 import kairoPortrait from "@/assets/characters/Kairo/Portrait/Kairo.png";
+import kairoCrossbowSprite from "@/assets/characters/Kairo/Sprites/Idle-crossbow.webp";
+import kairoKasinoSprite from "@/assets/characters/Kairo/Sprites/Idle-kasino.webp";
+import kasinoSprite from "@/assets/characters/Kairo/Sprites/Kasino.webp";
+import kairoKasinoAttackOne from "@/assets/characters/Kairo/Sprites/Kasino-ataque-1.webp";
+import kairoKasinoAttackTwo from "@/assets/characters/Kairo/Sprites/Kasino-ataque-2.webp";
+import kairoCrossbowItem from "@/assets/characters/Kairo/Itens/sprite-crossbow.png";
+import kairoArrow from "@/assets/characters/Kairo/Itens/sprite-arrow.png";
 import misterPortrait from "@/assets/characters/MisterM/Mister.png";
 import ayamePortrait from "@/assets/characters/Ayame/Ayame.png";
 import eclidesPortrait from "@/assets/characters/Eclides/Portrait/Eclides.png";
@@ -61,6 +68,7 @@ export type CharacterDefinition = {
   bombProjectile?: string;
   specialSprite?: string;
   bombThrowSprite?: string;
+  attackFrameTwo?: string;
 };
 export type CharacterProgress = { level: number; xp: number };
 export type EnemyDefinition = {
@@ -86,7 +94,7 @@ export const CHARACTERS: CharacterDefinition[] = [
   { id: "josias", available: true, name: "JOSIAS ISCARIOTES", title: "LUTADOR", primaryWeapon: "SOCO", specialWeapon: "MARTELO", weaponStyles: { primary: "melee", special: "melee" }, weaponLabels: { primary: "SOCO", special: "MARTELO" }, portrait: josiasPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: josiasSprite, ranged: josiasRangedSprite, attack: josiasAttackSprite, rangedAttack: josiasRangedAttackSprite, projectile: '' } },
   { id: 'zhao', available: true, name: 'ZHAO YING YUE', title: "REPÓRTER", primaryWeapon: "LIVRO", specialWeapon: "FACA", weaponStyles: { primary: "ranged", special: "melee" }, weaponLabels: { primary: 'LIVRO', special: 'FACA' }, portrait: zhaoPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: zhaoKnifeSprite, ranged: zhaoDefaultSprite, attack: zhaoKnifeSprite, rangedAttack: zhaoBookAttackSprite, projectile: bookProjectileSprite } },
 
-  { id: 'kairo', available: false, name: 'KAIRO HENRIQUE ARMANDO FILHO', title: "PROGRAMADOR", primaryWeapon: "CALMA", specialWeapon: "CALMA", weaponStyles: { primary: "melee", special: "ranged" }, weaponLabels: { primary: 'CALMA', special: 'CALMA' }, portrait: kairoPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: josiasSprite, ranged: josiasRangedSprite, attack: josiasAttackSprite, projectile: '' } },
+  { id: 'kairo', available: true, name: 'KAIRO HENRIQUE ARMANDO FILHO', title: "PROGRAMADOR", primaryWeapon: "BESTA", specialWeapon: "KASINO", weaponStyles: { primary: "ranged", special: "melee" }, weaponLabels: { primary: 'BESTA', special: 'KASINO' }, portrait: kairoPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: kairoKasinoSprite, ranged: kairoCrossbowSprite, attack: kairoKasinoAttackOne, rangedAttack: kairoCrossbowSprite, projectile: kairoArrow }, attackFrameTwo: kairoKasinoAttackTwo },
   { id: 'mister', available: false, name: 'MISTER M', title: "ILUSIONISTA", primaryWeapon: "CALMA", specialWeapon: "CALMA", weaponStyles: { primary: "melee", special: "ranged" }, weaponLabels: { primary: 'CALMA', special: 'CALMA' }, portrait: misterPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: josiasSprite, ranged: josiasRangedSprite, attack: josiasAttackSprite, projectile: '' } },
   { id: 'ayame', available: false, name: 'AYAME KURENAI', title: "ARTISTA", primaryWeapon: "CALMA", specialWeapon: "CALMA", weaponStyles: { primary: "ranged", special: "melee" }, weaponLabels: { primary: 'CALMA', special: 'CALMA' }, portrait: ayamePortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: josiasSprite, ranged: josiasRangedSprite, attack: josiasAttackSprite, projectile: '' } },
   { id: 'eclides', available: true, name: 'ECLIDES', title: "O GUIA", primaryWeapon: "PISTOLA", specialWeapon: "BOMBA", weaponStyles: { primary: "ranged", special: "ranged" }, weaponLabels: { primary: 'PISTOLA', special: 'BOMBA' }, portrait: eclidesPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: eclidesPistolSprite, ranged: eclidesPistolSprite, attack: eclidesPistolSprite, rangedAttack: eclidesThrowSprite, projectile: '' }, specialSprite: eclidesBombSprite, bombThrowSprite: eclidesBombThrowSprite, bombProjectile: eclidesBombProjectile },
@@ -102,6 +110,8 @@ export const ENEMIES: Record<EnemyId, EnemyDefinition> = {
 };
 
 export const CHARACTER_SPRITES = { silverProjectile: silverProjectileSprite, goldenProjectile: goldenProjectileSprite, bookDrop: bookDropSprite, crossProjectile: crossProjectileSprite };
+
+export const KAIRO_WEAPON_SPRITES = { crossbow: kairoCrossbowItem, arrow: kairoArrow, kasino: kasinoSprite };
 
 export function createCharacterState(character: CharacterDefinition): CharacterState {
   return { hp: character.stats.hp, maxHp: character.stats.hp, dmg: character.stats.damage, spd: character.stats.speed, weapon: "primary", hasSecondaryWeapon: true };

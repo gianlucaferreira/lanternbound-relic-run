@@ -19,6 +19,8 @@ import knifeItemSrc from "@/assets/characters/Zhao/Itens/faca-zhao.png";
 import bookDropSrc from "@/assets/characters/Zhao/Itens/livro-drop.png";
 import eclidesPistolItemSrc from "@/assets/characters/Eclides/Itens/Pistola.png";
 import eclidesBombCaseSrc from "@/assets/characters/Eclides/Itens/Maleta.png";
+import kairoCrossbowItemSrc from "@/assets/characters/Kairo/Itens/sprite-crossbow.png";
+import kairoKasinoItemSrc from "@/assets/characters/Kairo/Sprites/Kasino.webp";
 import mobileAttackButtonMelee from "@/assets/mobile/botao-ataque-melee.png";
 import mobileAttackButtonRanged from "@/assets/mobile/botao-ataque-ranged.png";
 import mobileAttackButtonJosias from "@/assets/mobile/botao-ataque-josias.png";
@@ -47,9 +49,9 @@ export function GamePage({ mode }: { mode: GameMode }) {
   const character = CHARACTERS.find((candidate) => candidate.id === characterId) ?? CHARACTERS[0]!;
   const itemIcons: ItemIcon[] = [
     { kind: "heart", label: "Coração", src: heartItemSrc },
-    { kind: "sword", label: character.id === "eclides" ? "Pistola" : "Arma corpo a corpo", src: character.id === "eclides" ? eclidesPistolItemSrc : character.id === "zhao" ? knifeItemSrc : character.id === "kaya" ? scytheItemSrc : character.id === "josias" ? brassKnucklesItemSrc : swordItemSrc },
+    { kind: "sword", label: character.id === "eclides" ? "Pistola" : character.id === "kairo" ? "Besta" : "Arma corpo a corpo", src: character.id === "eclides" ? eclidesPistolItemSrc : character.id === "kairo" ? kairoCrossbowItemSrc : character.id === "zhao" ? knifeItemSrc : character.id === "kaya" ? scytheItemSrc : character.id === "josias" ? brassKnucklesItemSrc : swordItemSrc },
     { kind: "boots", label: "Velocidade", src: speedItemSrc },
-    ...(character.id !== "eclides" ? [{ kind: "bow" as const, label: "Arma à distância", src: character.id === "zhao" ? bookDropSrc : character.id === "kaya" ? revolverItemSrc : character.id === "josias" ? hammerItemSrc : crossbowItemSrc }] : []),
+    ...(character.id !== "eclides" ? [{ kind: "bow" as const, label: character.id === "kairo" ? "Kasino" : "Arma à distância", src: character.id === "kairo" ? kairoKasinoItemSrc : character.id === "zhao" ? bookDropSrc : character.id === "kaya" ? revolverItemSrc : character.id === "josias" ? hammerItemSrc : crossbowItemSrc }] : []),
     ...(character.id === "eclides" ? [{ kind: "bombCase" as const, label: "Maleta de bombas", src: eclidesBombCaseSrc }] : []),
     { kind: "guizo", label: "Guizo", src: guizoItemSrc },
     { kind: "runa", label: "Runa", src: lupasItemSrc },

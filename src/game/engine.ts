@@ -39,7 +39,7 @@ import swordSlashFrameOneSrc from "@/assets/sprite-corte.png";
 import swordSlashFrameTwoSrc from "@/assets/sprite-corte-2.png";
 import punchLineSrc from "@/assets/sprite-soco.png";
 
-import { CHARACTER_SPRITES, CHARACTERS, ENEMIES, WEAPONS, createCharacterState, createEnemy, getCharacterSprite, type CharacterDefinition, type CharacterProgress } from "./characters";
+import { CHARACTER_SPRITES, CHARACTERS, ENEMIES, KAIRO_WEAPON_SPRITES, WEAPONS, createCharacterState, createEnemy, getCharacterSprite, type CharacterDefinition, type CharacterProgress } from "./characters";
 
 import type { Enemy, HUD, Item, Projectile, Room, GameMode } from "./types";
 import { completeDungeonRoom, generateDungeon } from "./modes/dungeon";
@@ -79,6 +79,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     wallTile: mkImg(wallTileSrc),
     wallTileSide: mkImg(wallTileSrc),
     heroAttack: mkImg(selectedCharacter.sprites.attack),
+    heroKasinoAttackTwo: mkImg(selectedCharacter.attackFrameTwo ?? selectedCharacter.sprites.attack),
     heroRanged: mkImg(selectedCharacter.sprites.ranged),
     heroSpecial: mkImg(selectedCharacter.specialSprite ?? selectedCharacter.sprites.ranged),
     heroBombThrow: mkImg(selectedCharacter.bombThrowSprite ?? selectedCharacter.sprites.ranged),
@@ -90,7 +91,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     ork: mkImg(ENEMIES.ork.sprite),
     orkCrouched: mkImg(orkCrouchedSrc),
     orkJumping: mkImg(orkJumpingSrc),
-    playerProjectile: mkImg(selectedCharacter.id === "zhao" ? selectedCharacter.sprites.projectile : selectedCharacter.id === "kaya" || selectedCharacter.id === "eclides" ? CHARACTER_SPRITES.goldenProjectile : WEAPONS.ranged.projectile),
+    playerProjectile: mkImg(selectedCharacter.id === "zhao" || selectedCharacter.id === "kairo" ? selectedCharacter.sprites.projectile : selectedCharacter.id === "kaya" || selectedCharacter.id === "eclides" ? CHARACTER_SPRITES.goldenProjectile : WEAPONS.ranged.projectile),
     bombProjectile: mkImg(selectedCharacter.bombProjectile ?? WEAPONS.ranged.projectile),
     explosions: [mkImg(explosionOneSrc), mkImg(explosionTwoSrc)],
     projectile: mkImg(CHARACTER_SPRITES.goldenProjectile),
@@ -116,9 +117,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   };
   const ITEM_SPRITES: Record<Item["kind"], HTMLImageElement> = {
     heart: SPR.heartItem,
-    sword: mkImg(selectedCharacter.id === "eclides" ? eclidesPistolItemSrc : selectedCharacter.id === "zhao" ? knifeItemSrc : selectedCharacter.id === "kaya" ? scytheItemSrc : selectedCharacter.id === "josias" ? brassKnucklesItemSrc : swordItemSrc),
+    sword: mkImg(selectedCharacter.id === "kairo" ? KAIRO_WEAPON_SPRITES.crossbow : selectedCharacter.id === "eclides" ? eclidesPistolItemSrc : selectedCharacter.id === "zhao" ? knifeItemSrc : selectedCharacter.id === "kaya" ? scytheItemSrc : selectedCharacter.id === "josias" ? brassKnucklesItemSrc : swordItemSrc),
     boots: SPR.bootsItem,
-    bow: mkImg(selectedCharacter.id === "zhao" ? bookDropSrc : selectedCharacter.id === "kaya" ? revolverItemSrc : selectedCharacter.id === "josias" ? hammerItemSrc : WEAPONS.ranged.sprite),
+    bow: mkImg(selectedCharacter.id === "kairo" ? KAIRO_WEAPON_SPRITES.kasino : selectedCharacter.id === "zhao" ? bookDropSrc : selectedCharacter.id === "kaya" ? revolverItemSrc : selectedCharacter.id === "josias" ? hammerItemSrc : WEAPONS.ranged.sprite),
     bombCase: mkImg(eclidesCaseSrc),
     potion: SPR.potion,
     relic: SPR.relicItem,
@@ -153,7 +154,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     return { gx, gy, enemies, items: [], cleared: kind === "start", visited: kind === "start", kind };
   }
 
-  const p = { x: 5.5, y: 5.5, ...createCharacterState(selectedCharacter), hasSecondaryWeapon: selectedCharacter.id === "eclides" || (selectedCharacter.id === "zhao" ? mode !== "dungeon" : !["jeff", "kaya", "josias"].includes(selectedCharacter.id) || mode !== "dungeon"), fx: 0, fy: 1, atk: 0, cd: 0, inv: 0, stunT: 0, damageInvDuration: BASE_DAMAGE_INVINCIBILITY_DURATION, meleeReachBonus: 0 };
+  const p = { x: 5.5, y: 5.5, ...createCharacterState(selectedCharacter), hasSecondaryWeapon: selectedCharacter.id === "kairo" ? mode !== "dungeon" : selectedCharacter.id === "eclides" || (selectedCharacter.id === "zhao" ? mode !== "dungeon" : !["jeff", "kaya", "josias"].includes(selectedCharacter.id) || mode !== "dungeon"), fx: 0, fy: 1, atk: 0, cd: 0, inv: 0, stunT: 0, damageInvDuration: BASE_DAMAGE_INVINCIBILITY_DURATION, meleeReachBonus: 0 };
   if (selectedCharacter.id === "eclides" && mode === "dungeon") p.hasSecondaryWeapon = false;
   const projectiles: Projectile[] = [];
   const explosions: { x: number; y: number; age: number }[] = [];
@@ -240,7 +241,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     }
     const visitedRooms = [...rooms.values()].filter((candidate) => candidate.visited).length;
     const secondaryWeaponDrop = selectedCharacter.id === "eclides" ? "bombCase" : selectedCharacter.id === "kaya" || selectedCharacter.id === "zhao" ? "sword" : "bow";
-    const secondaryWeaponName = selectedCharacter.id === "eclides" ? "maleta de bombas" : selectedCharacter.id === "zhao" ? "faca" : selectedCharacter.id === "kaya" ? "foice" : selectedCharacter.id === "josias" ? "martelo" : "besta";
+    const secondaryWeaponName = selectedCharacter.id === "eclides" ? "maleta de bombas" : selectedCharacter.id === "zhao" ? "faca" : selectedCharacter.id === "kaya" ? "foice" : selectedCharacter.id === "josias" ? "martelo" : selectedCharacter.id === "kairo" ? "Kasino" : "besta";
     const rangedDrop = selectedCharacter.id === "eclides" ? "sword" : "bow";
     const rangedDropName = selectedCharacter.id === "eclides" ? "pistola" : "besta";
     completeDungeonRoom(room, visitedRooms, say, secondaryWeaponDrop, secondaryWeaponName, dungeonPhase === DUNGEON_PHASE_COUNT, rangedDrop, rangedDropName);
@@ -265,7 +266,8 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   }
   function attack() {
     if (p.cd > 0 || status !== "play") return;
-    p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : 0.18;
+    const isKairoKasino = selectedCharacter.id === "kairo" && p.weapon === "special";
+    p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : isKairoKasino ? 0.42 : 0.18;
     if (selectedCharacter.id === "eclides" && p.weapon === "special") {
       p.cd = 1.5;
       projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.dmg + 3, explosive: true });
@@ -279,7 +281,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * projectileSpeed, vy: p.fy * projectileSpeed, life: 1.2, owner: "player", damage: p.dmg * (isZhaoBook ? 2 : 1), spinning: isZhaoBook });
       return;
     }
-    p.cd = 0.35;
+    p.cd = isKairoKasino ? 0.42 : 0.35;
     const isJosiasPunch = selectedCharacter.id === "josias" && p.weapon === "primary";
     const baseMeleeReach = isJosiasHammer ? 1.85 : selectedCharacter.id === "kaya" ? 1.6 : selectedCharacter.id === "josias" ? 1.15 : 1.3;
     const meleeReach = isJosiasPunch ? baseMeleeReach + p.meleeReachBonus : Math.min(MAX_MELEE_REACH, baseMeleeReach + p.meleeReachBonus);
@@ -331,6 +333,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (msgT > 0) msgT -= dt;
     if (status !== "play") return;
     p.cd -= dt; p.atk -= dt; p.inv -= dt;
+    if (selectedCharacter.id === "kairo" && keys.has(" ")) attack();
     if (p.stunT > 0) p.stunT = Math.max(0, p.stunT - dt);
     // Iso-aligned input: up = toward top of screen
     let ix = 0, iy = 0;
@@ -527,7 +530,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       if (it.kind === "boots") { p.spd += 0.6; sayItemPickup("Botas ligeiras! Velocidade +"); }
       if (it.kind === "potion") { const healed = Math.min(HEAL_AMOUNT, p.maxHp - p.hp); p.hp += healed; sayItemPickup(`Poção! +${healed} de vida`); }
       if (it.kind === "bow") {
-        if (!p.hasSecondaryWeapon && (selectedCharacter.id === "jeff" || selectedCharacter.id === "josias")) {
+        if (!p.hasSecondaryWeapon && (selectedCharacter.id === "jeff" || selectedCharacter.id === "josias" || selectedCharacter.id === "kairo")) {
           p.hasSecondaryWeapon = true;
           sayItemPickup(`${selectedCharacter.weaponLabels.special} desbloqueada! Pressione Q para trocar de arma.`);
         } else {
@@ -793,20 +796,37 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         }
         // Josias's punch uses a sweeping line; the hammer and other melee weapons use the shared two-frame swing.
         const isJosiasPunch = selectedCharacter.id === "josias" && p.weapon === "primary";
+        const isKairoKasino = selectedCharacter.id === "kairo" && p.weapon === "special";
+        const attackAnimationDuration = isKairoKasino ? 0.42 : 0.18;
         const isMeleeAttack = selectedCharacter.weaponStyles[p.weapon] === "melee";
+        const [hx] = [(p.fx - p.fy)];
+        const flipHero = selectedCharacter.id === "kairo" ? hx > 0.05 : hx < -0.05;
+        ctx.save(); ctx.translate(sx, sy + 4); if (flipHero) ctx.scale(-1, 1);
+        const isHammerAttack = selectedCharacter.id === "josias" && p.weapon === "special" && p.atk > 0;
+        const heroSource = isHammerAttack ? selectedCharacter.sprites.rangedAttack ?? selectedCharacter.sprites.ranged : getCharacterSprite(selectedCharacter, p.weapon, p.atk > 0);
+        const isEclidesBomb = selectedCharacter.id === "eclides" && p.weapon === "special";
+        const isKairoAttacking = selectedCharacter.id === "kairo" && p.weapon === "special" && p.atk > 0;
+        const heroSprite = isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : isKairoAttacking && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
+        if (heroSprite.complete && heroSprite.naturalWidth > 0) {
+          const isKayaIdleScythe = selectedCharacter.id === "kaya" && heroSource === selectedCharacter.sprites.melee;
+          const height = HERO_RENDER_HEIGHT * (isKairoAttacking ? 1 : isKayaIdleScythe ? 1.1 : 1);
+          const width = height * heroSprite.naturalWidth / heroSprite.naturalHeight;
+          ctx.drawImage(heroSprite, -width / 2, -height, width, height);
+        }
+        ctx.restore();
         if (isMeleeAttack && p.atk > 0) {
-          const elapsed = 0.18 - p.atk;
-          const frame = isJosiasPunch ? SPR.punchLine : SPR.swordSlashFrames[Math.min(1, Math.floor(elapsed / 0.09))]!;
+          const elapsed = attackAnimationDuration - p.atk;
+          const frame = isJosiasPunch || isKairoKasino ? SPR.punchLine : SPR.swordSlashFrames[Math.min(1, Math.floor(elapsed / 0.09))]!;
           if (frame.complete && frame.naturalWidth > 0) {
             const isJosiasHammer = selectedCharacter.id === "josias" && p.weapon === "special";
-            const progress = Math.min(1, elapsed / 0.18);
+            const progress = Math.min(1, elapsed / attackAnimationDuration);
             const josiasFacingDown = isJosiasPunch && p.fx > 0.5 && p.fy > 0.5;
-            const swingDistance = isJosiasPunch ? 0.34 + progress * (0.48 + p.meleeReachBonus) + (josiasFacingDown ? 0.55 : 0) : isJosiasHammer ? 0.78 : 0.58;
+            const swingDistance = isJosiasPunch ? 0.34 + progress * (0.48 + p.meleeReachBonus) + (josiasFacingDown ? 0.55 : 0) : isJosiasHammer ? 0.78 : isKairoKasino ? 0.48 : 0.58;
             const [swingX, swingY] = iso(p.x + p.fx * swingDistance, p.y + p.fy * swingDistance);
             ctx.save();
-            ctx.translate(swingX, swingY - (isJosiasPunch ? 28 : 10));
+            ctx.translate(swingX, swingY - (isJosiasPunch || isKairoKasino ? 28 : 10));
             ctx.rotate(Math.atan2(fy, fx));
-            const slashSize = isJosiasPunch ? 54 + progress * (10 + p.meleeReachBonus * 20) : isJosiasHammer ? 88 : 76;
+            const slashSize = isJosiasPunch ? 54 + progress * (10 + p.meleeReachBonus * 20) : isJosiasHammer ? 88 : isKairoKasino ? 54 : 76;
             const slashWidth = spriteWidth(frame, slashSize);
             const slashHeight = spriteHeight(frame, slashSize);
             ctx.globalAlpha = Math.min(1, p.atk / 0.07);
@@ -814,19 +834,6 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
             ctx.restore();
           }
         }
-        const [hx] = [(p.fx - p.fy)];
-        ctx.save(); ctx.translate(sx, sy + 4); if (hx < -0.05) ctx.scale(-1, 1);
-        const isHammerAttack = selectedCharacter.id === "josias" && p.weapon === "special" && p.atk > 0;
-        const heroSource = isHammerAttack ? selectedCharacter.sprites.rangedAttack ?? selectedCharacter.sprites.ranged : getCharacterSprite(selectedCharacter, p.weapon, p.atk > 0);
-        const isEclidesBomb = selectedCharacter.id === "eclides" && p.weapon === "special";
-        const heroSprite = isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
-        if (heroSprite.complete && heroSprite.naturalWidth > 0) {
-          const isKayaIdleScythe = selectedCharacter.id === "kaya" && heroSource === selectedCharacter.sprites.melee;
-          const height = HERO_RENDER_HEIGHT * (isKayaIdleScythe ? 1.1 : 1);
-          const width = height * heroSprite.naturalWidth / heroSprite.naturalHeight;
-          ctx.drawImage(heroSprite, -width / 2, -height, width, height);
-        }
-        ctx.restore();
       }
     });
     list.sort((a, b) => a.d - b.d).forEach((x) => x.draw());
