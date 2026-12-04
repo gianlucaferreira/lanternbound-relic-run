@@ -427,6 +427,12 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         continue;
       }
       if (ENEMIES[e.kind].ranged) {
+        if (e.kind === "bat") {
+          const retreatSpeed = 0.45;
+          e.x -= (dx / d) * retreatSpeed * dt;
+          e.y -= (dy / d) * retreatSpeed * dt;
+          keepEnemyInsideRoom(e);
+        }
         e.shotCd -= dt;
         if (e.shotCd <= 0) {
           projectiles.push({ x: e.x, y: e.y, vx: (dx / d) * 4.2, vy: (dy / d) * 4.2, life: 2.5, owner: "enemy", damage: 1 });
