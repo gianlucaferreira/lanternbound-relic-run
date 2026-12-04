@@ -83,7 +83,7 @@ export type EnemyDefinition = {
   ranged: boolean;
   contactDamage: number;
 };
-export type CharacterState = { hp: number; maxHp: number; dmg: number; spd: number; weapon: WeaponKind; hasSecondaryWeapon: boolean };
+export type CharacterState = { hp: number; maxHp: number; weaponDamage: Record<WeaponKind, number>; spd: number; weapon: WeaponKind; hasSecondaryWeapon: boolean };
 export type EnemyState = { x: number; y: number; hp: number; max: number; spd: number; r: number; kind: EnemyId; hit: number; shotCd: number; moveT: number; damageTaken?: number; damagePopup?: number; damagePopupTimer?: number; attackT?: number; jumpX?: number; jumpY?: number; jumpDx?: number; jumpDy?: number };
 
 export const WEAPONS = {
@@ -119,7 +119,7 @@ export const CHARACTER_SPRITES = { silverProjectile: silverProjectileSprite, gol
 export const KAIRO_WEAPON_SPRITES = { crossbow: kairoCrossbowItem, arrow: kairoArrow, kasino: kasinoSprite };
 
 export function createCharacterState(character: CharacterDefinition): CharacterState {
-  return { hp: character.stats.hp, maxHp: character.stats.hp, dmg: character.stats.damage, spd: character.stats.speed, weapon: "primary", hasSecondaryWeapon: true };
+  return { hp: character.stats.hp, maxHp: character.stats.hp, weaponDamage: { primary: character.stats.damage, special: character.stats.damage }, spd: character.stats.speed, weapon: "primary", hasSecondaryWeapon: true };
 }
 
 export function createEnemy(id: EnemyId, x: number, y: number, overrides: Partial<Pick<EnemyState, "hp" | "spd">> = {}): EnemyState {

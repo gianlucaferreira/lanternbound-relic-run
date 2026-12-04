@@ -295,7 +295,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : isKairoKasino ? 0.42 : 0.18;
     if (selectedCharacter.id === "eclides" && p.weapon === "special") {
       p.cd = 1.5;
-      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.dmg + 3, explosive: true });
+      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.weaponDamage[p.weapon] + 3, explosive: true });
       return;
     }
     const isJosiasHammer = selectedCharacter.id === "josias" && p.weapon === "special";
@@ -303,14 +303,14 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       const isZhaoBook = selectedCharacter.id === "zhao";
       p.cd = isZhaoBook ? 0.62 : 0.42;
       const projectileSpeed = isZhaoBook ? 5.5 : 15;
-      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * projectileSpeed, vy: p.fy * projectileSpeed, life: 1.2, owner: "player", damage: p.dmg * (isZhaoBook ? 2 : 1), spinning: isZhaoBook });
+      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * projectileSpeed, vy: p.fy * projectileSpeed, life: 1.2, owner: "player", damage: p.weaponDamage[p.weapon] * (isZhaoBook ? 2 : 1), spinning: isZhaoBook });
       return;
     }
     p.cd = isKairoKasino ? 0.42 : 0.35;
     const isJosiasPunch = selectedCharacter.id === "josias" && p.weapon === "primary";
     const baseMeleeReach = isJosiasHammer ? 1.85 : selectedCharacter.id === "kaya" ? 1.6 : selectedCharacter.id === "josias" ? 1.15 : 1.3;
     const meleeReach = isJosiasPunch ? baseMeleeReach + p.meleeReachBonus : Math.min(MAX_MELEE_REACH, baseMeleeReach + p.meleeReachBonus);
-    const meleeDamage = selectedCharacter.id === "zhao" ? p.dmg * Math.max(1, p.spd / selectedCharacter.stats.speed) : p.dmg + (isJosiasPunch ? 1 : 0);
+    const meleeDamage = selectedCharacter.id === "zhao" ? p.weaponDamage[p.weapon] * Math.max(1, p.spd / selectedCharacter.stats.speed) : p.weaponDamage[p.weapon] + (isJosiasPunch ? 1 : 0);
     let punchTarget: Enemy | undefined;
     let punchTargetDistance = Infinity;
     for (const e of room.enemies) {
@@ -559,13 +559,18 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           p.hasSecondaryWeapon = true;
           sayItemPickup(`${selectedCharacter.weaponLabels.special} desbloqueada! Pressione Q para trocar de arma.`);
         } else {
-          p.dmg += 1;
+          p.weaponDamage[(["kaya", "zhao"].includes(selectedCharacter.id) ? "special" : "primary")] += 1;
           sayItemPickup(`${selectedCharacter.weaponLabels[(["kaya", "zhao"].includes(selectedCharacter.id) ? "special" : "primary")]} aprimorada! Dano +1`);
         }
       }
-      if (it.kind === "bombCase" && selectedCharacter.id === "eclides" && !p.hasSecondaryWeapon) {
-        p.hasSecondaryWeapon = true;
-        sayItemPickup("Maleta encontrada! Bombas desbloqueadas. Pressione Q para trocar de arma.");
+      if (it.kind === "bombCase" && selectedCharacter.id === "eclides") {
+        if (!p.hasSecondaryWeapon) {
+          p.hasSecondaryWeapon = true;
+          sayItemPickup("Maleta encontrada! Bombas desbloqueadas. Pressione Q para trocar de arma.");
+        } else {
+          p.weaponDamage.special += 1;
+          sayItemPickup("Bomba aprimorada! Dano +1");
+        }
       }
       if (it.kind === "boots") { p.spd += 0.6; sayItemPickup("Botas ligeiras! Velocidade +"); }
       if (it.kind === "potion") { const healed = Math.min(HEAL_AMOUNT, p.maxHp - p.hp); p.hp += healed; sayItemPickup(`Poção! +${healed} de vida`); }
@@ -574,7 +579,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           p.hasSecondaryWeapon = true;
           sayItemPickup(`${selectedCharacter.weaponLabels.special} desbloqueada! Pressione Q para trocar de arma.`);
         } else {
-          p.dmg += 1; sayItemPickup(`${selectedCharacter.weaponLabels[(["jeff", "josias"].includes(selectedCharacter.id) ? "special" : "primary")]} reforçada! Dano +1`);
+          const weapon: WeaponKind = ["jeff", "josias"].includes(selectedCharacter.id) ? "special" : "primary";
+          p.weaponDamage[weapon] += 1;
+          sayItemPickup(`${selectedCharacter.weaponLabels[weapon]} reforçada! Dano +1`);
         }
       }
       if (it.kind === "guizo") { p.damageInvDuration += GUIZO_DAMAGE_INVINCIBILITY_BONUS; sayItemPickup("Guizo raro! Invencibilidade após dano aumentada!"); }
@@ -919,7 +926,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (!paused) update(dt);
     render(t);
     hudT -= dt;
-    if (hudT <= 0) { hudT = 0.1; onHud({ hp: p.hp, maxHp: p.maxHp, dmg: p.dmg, rooms: xsVisited(), total: rooms.size, weapon: p.weapon, hasSecondaryWeapon: p.hasSecondaryWeapon, itemCounts: { ...itemCounts }, status, msg, mode, wave, phase: dungeonPhase, phaseCount: mode === "dungeon" ? DUNGEON_PHASE_COUNT : 0, enemiesRemaining: room.enemies.length, waveBreak, scarecrowKills }); }
+    if (hudT <= 0) { hudT = 0.1; onHud({ hp: p.hp, maxHp: p.maxHp, dmg: p.weaponDamage[p.weapon], rooms: xsVisited(), total: rooms.size, weapon: p.weapon, hasSecondaryWeapon: p.hasSecondaryWeapon, itemCounts: { ...itemCounts }, status, msg, mode, wave, phase: dungeonPhase, phaseCount: mode === "dungeon" ? DUNGEON_PHASE_COUNT : 0, enemiesRemaining: room.enemies.length, waveBreak, scarecrowKills }); }
     raf = requestAnimationFrame(loop);
   };
   const xsVisited = () => [...rooms.values()].filter((r) => r.visited).length;
