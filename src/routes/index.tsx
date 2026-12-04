@@ -89,6 +89,9 @@ function Menu() {
             <button className="menu-action" onClick={() => navigate({ to: "/waves" })}>
               <img src={wavesIcon} className="action-icon" /><span>SOBREVIVÊNCIA</span>
             </button>
+            <button className="menu-action" onClick={() => navigate({ to: "/character-test" })}>
+              <span className="action-icon" aria-hidden="true">🎯</span><span>TESTE DE PERSONAGEM</span>
+            </button>
             <button className="menu-action" onClick={() => navigate({ to: "/shop" })}>
               <img src={lojaIcon} className="action-icon" /><span>Loja</span><span className="coming-soon">EM BREVE</span>
             </button>

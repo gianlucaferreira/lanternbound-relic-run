@@ -39,7 +39,7 @@ import swordSlashFrameOneSrc from "@/assets/sprite-corte.png";
 import swordSlashFrameTwoSrc from "@/assets/sprite-corte-2.png";
 import punchLineSrc from "@/assets/sprite-soco.png";
 
-import { CHARACTER_SPRITES, CHARACTERS, ENEMIES, KAIRO_WEAPON_SPRITES, WEAPONS, createCharacterState, createEnemy, getCharacterSprite, type CharacterDefinition, type CharacterProgress } from "./characters";
+import { CHARACTER_SPRITES, CHARACTERS, ENEMIES, KAIRO_WEAPON_SPRITES, SCARECROW_HIT_SPRITE, WEAPONS, createCharacterState, createEnemy, getCharacterSprite, type CharacterDefinition, type CharacterProgress } from "./characters";
 
 import type { Enemy, HUD, Item, Projectile, Room, GameMode } from "./types";
 import { completeDungeonRoom, generateDungeon } from "./modes/dungeon";
@@ -67,7 +67,7 @@ const BASE_DAMAGE_INVINCIBILITY_DURATION = 0.8;
 const GUIZO_DAMAGE_INVINCIBILITY_BONUS = 0.8;
 const DUNGEON_PHASE_COUNT = 8;
 
-export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mode: GameMode = "dungeon", onPause?: (paused: boolean) => void, onSkipWave?: (skip: () => void) => void, character?: CharacterDefinition, progress?: CharacterProgress, onProgress?: () => void, onResumeReady?: (resume: () => void) => void) {
+export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mode: GameMode = "dungeon", onPause?: (paused: boolean) => void, onSkipWave?: (skip: () => void) => void, character?: CharacterDefinition, progress?: CharacterProgress, onProgress?: () => void, onResumeReady?: (resume: () => void) => void, onDropTestItem?: (drop: (kind: Item["kind"]) => void) => void, onScarecrowKill?: (kills: number) => void) {
   const mkImg = (src: string) => { const image = new Image(); image.src = src; return image; };
   const selectedCharacter = character ?? CHARACTERS[0]!;
   const SPR = {
@@ -89,6 +89,8 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     boss: mkImg(ENEMIES.boss.sprite),
     bishop: mkImg(ENEMIES.bishop.sprite),
     ork: mkImg(ENEMIES.ork.sprite),
+    scarecrow: mkImg(ENEMIES.scarecrow.sprite),
+    scarecrowHit: mkImg(SCARECROW_HIT_SPRITE),
     orkCrouched: mkImg(orkCrouchedSrc),
     orkJumping: mkImg(orkJumpingSrc),
     playerProjectile: mkImg(selectedCharacter.id === "zhao" || selectedCharacter.id === "kairo" ? selectedCharacter.sprites.projectile : selectedCharacter.id === "kaya" || selectedCharacter.id === "eclides" ? CHARACTER_SPRITES.goldenProjectile : WEAPONS.ranged.projectile),
@@ -154,11 +156,13 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     return { gx, gy, enemies, items: [], cleared: kind === "start", visited: kind === "start", kind };
   }
 
-  const p = { x: 5.5, y: 5.5, ...createCharacterState(selectedCharacter), hasSecondaryWeapon: selectedCharacter.id === "kairo" ? mode !== "dungeon" : selectedCharacter.id === "eclides" || (selectedCharacter.id === "zhao" ? mode !== "dungeon" : !["jeff", "kaya", "josias"].includes(selectedCharacter.id) || mode !== "dungeon"), fx: 0, fy: 1, atk: 0, cd: 0, inv: 0, stunT: 0, damageInvDuration: BASE_DAMAGE_INVINCIBILITY_DURATION, meleeReachBonus: 0 };
+  const p = { x: 5.5, y: mode === "character-test" ? 8.3 : 5.5, ...createCharacterState(selectedCharacter), hasSecondaryWeapon: selectedCharacter.id === "kairo" ? mode !== "dungeon" : selectedCharacter.id === "eclides" || (selectedCharacter.id === "zhao" ? mode !== "dungeon" : !["jeff", "kaya", "josias"].includes(selectedCharacter.id) || mode !== "dungeon"), fx: mode === "character-test" ? -1 : 0, fy: mode === "character-test" ? -1 : 1, atk: 0, cd: 0, inv: 0, stunT: 0, damageInvDuration: BASE_DAMAGE_INVINCIBILITY_DURATION, meleeReachBonus: 0 };
   if (selectedCharacter.id === "eclides" && mode === "dungeon") p.hasSecondaryWeapon = false;
   const projectiles: Projectile[] = [];
   const explosions: { x: number; y: number; age: number }[] = [];
   let room = rooms.get(key(0, 0))!;
+  if (mode === "character-test") room.enemies.push(createEnemy("scarecrow", 5.5, 5.5));
+  let scarecrowKills = 0;
   let wave = mode === "waves" ? 1 : 0;
   let waveBreak = 0;
   let msg = "Encontre o Café !";
@@ -218,7 +222,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   const click = () => attack();
   canvas.addEventListener("pointerdown", click);
 
-  function say(m: string) { msg = m; msgT = 3; }
+  function say(m: string) { msg = m; msgT = m.startsWith("Espantalho morreu!") ? 8 : 3; }
   function sayItemPickup(m: string) {
     if (mobileMessageQuery.matches) {
       msg = "";
@@ -227,9 +231,21 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     }
     say(m);
   }
+  onDropTestItem?.((kind) => {
+    if (mode !== "character-test" || kind === "phaseKey") return;
+    room.items.push({ x: Math.max(0.5, Math.min(W - 0.5, p.x + p.fx * 1.05)), y: Math.max(0.5, Math.min(W - 0.5, p.y + p.fy * 1.05)), kind });
+    say(`${kind === "bombCase" ? "Maleta de bombas" : kind === "boots" ? "Botas" : kind === "guizo" ? "Guizo" : kind === "runa" ? "Runa" : kind === "heart" ? "Coração" : kind === "bow" ? "Arma à distância" : kind === "relic" ? "Café" : kind === "potion" ? "Poção" : "Arma"} dropado!`);
+  });
   function keepEnemyInsideRoom(enemy: Enemy) {
     enemy.x = Math.max(enemy.r, Math.min(W - enemy.r, enemy.x));
     enemy.y = Math.max(enemy.r, Math.min(W - enemy.r, enemy.y));
+  }
+  function damageScarecrow(enemy: Enemy, damage: number) {
+    enemy.hp -= damage;
+    enemy.damageTaken = (enemy.damageTaken ?? 0) + damage;
+    enemy.damagePopup = damage;
+    enemy.damagePopupTimer = 0.9;
+    enemy.hit = 0.28;
   }
   function clearRoomIfNeeded() {
     if (room.enemies.length || room.cleared) return;
@@ -249,10 +265,18 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   }
   function removeDefeatedEnemies() {
     const survivors: Enemy[] = [];
+    let respawnScarecrow = false;
     for (const enemy of room.enemies) {
       if (enemy.hp > 0) {
         survivors.push(enemy);
       } else {
+        if (enemy.kind === "scarecrow" && mode === "character-test") {
+          scarecrowKills += 1;
+          onScarecrowKill?.(scarecrowKills);
+          say(`Espantalho morreu! Dano total causado: ${Math.ceil(enemy.damageTaken ?? enemy.max)}.`);
+          respawnScarecrow = true;
+          continue;
+        }
         onProgress?.();
         if (mode === "dungeon" && Math.random() < HEAL_DROP_CHANCE) {
           room.items.push({ x: enemy.x, y: enemy.y, kind: "potion" });
@@ -263,6 +287,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       }
     }
     room.enemies = survivors;
+    if (respawnScarecrow) room.enemies.push(createEnemy("scarecrow", 5.5, 5.5));
   }
   function attack() {
     if (p.cd > 0 || status !== "play") return;
@@ -296,14 +321,21 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           if (d < punchTargetDistance) { punchTarget = e; punchTargetDistance = d; }
           continue;
         }
-        e.hp -= meleeDamage; e.hit = 0.15; e.x += (dx / d) * 0.5; e.y += (dy / d) * 0.5;
+        if (e.kind === "scarecrow") damageScarecrow(e, meleeDamage);
+        else { e.hp -= meleeDamage; e.x += (dx / d) * 0.5; e.y += (dy / d) * 0.5; }
+        if (e.kind !== "scarecrow") e.hit = 0.28;
         keepEnemyInsideRoom(e);
       }
     }
     if (punchTarget) {
       const dx = punchTarget.x - p.x, dy = punchTarget.y - p.y, d = Math.hypot(dx, dy) || 1;
-      punchTarget.hp -= meleeDamage; punchTarget.hit = 0.15;
-      punchTarget.x += (dx / d) * 0.5; punchTarget.y += (dy / d) * 0.5;
+      if (punchTarget.kind !== "scarecrow") {
+        punchTarget.hp -= meleeDamage;
+        punchTarget.x += (dx / d) * 0.5; punchTarget.y += (dy / d) * 0.5;
+      } else {
+        damageScarecrow(punchTarget, meleeDamage);
+      }
+      if (punchTarget.kind !== "scarecrow") punchTarget.hit = 0.28;
       keepEnemyInsideRoom(punchTarget);
     }
     removeDefeatedEnemies();
@@ -371,6 +403,8 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
 
     for (const e of room.enemies) {
       e.hit -= dt;
+      if (e.damagePopupTimer !== undefined) e.damagePopupTimer = Math.max(0, e.damagePopupTimer - dt);
+      if (e.kind === "scarecrow") continue;
       const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
       if (e.kind === "ork") {
         e.attackT = (e.attackT ?? 0) + dt;
@@ -467,7 +501,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         for (const e of room.enemies) {
           const hitX = e.x, hitY = e.y + (ENEMIES[e.kind].ranged ? 0.25 : 0);
           if (Math.hypot(hitX - shot.x, hitY - shot.y) > e.r + 0.2) continue;
-          if (!shot.explosive) {
+          if (e.kind === "scarecrow") {
+            if (!shot.explosive) damageScarecrow(e, shot.damage);
+          } else if (!shot.explosive) {
             e.hp -= shot.damage; e.hit = 0.15;
             const distance = Math.hypot(shot.vx, shot.vy) || 1;
             e.x += (shot.vx / distance) * 0.18; e.y += (shot.vy / distance) * 0.18;
@@ -486,6 +522,10 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         explosions.push({ x: shot.x, y: shot.y, age: 0 });
         for (const enemy of room.enemies) {
           if (Math.hypot(enemy.x - shot.x, enemy.y - shot.y) > 1.7) continue;
+          if (enemy.kind === "scarecrow") {
+            damageScarecrow(enemy, shot.damage);
+            continue;
+          }
           enemy.hp -= shot.damage;
           enemy.hit = 0.2;
           const dx = enemy.x - shot.x, dy = enemy.y - shot.y, distance = Math.hypot(dx, dy) || 1;
@@ -539,7 +579,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       }
       if (it.kind === "guizo") { p.damageInvDuration += GUIZO_DAMAGE_INVINCIBILITY_BONUS; sayItemPickup("Guizo raro! Invencibilidade após dano aumentada!"); }
       if (it.kind === "runa") { p.meleeReachBonus += RUNA_MELEE_REACH_BONUS; sayItemPickup("Runa do Alcance! Range das armas melee aumentado!"); }
-      if (it.kind === "relic") {
+      if (it.kind === "relic" && mode !== "character-test") {
         if (mode === "dungeon") addCoffee();
         status = "win";
       }
@@ -719,8 +759,8 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         shadow(sx, sy, e.kind === "slime" ? 16 : s * 0.8);
         const jumping = e.kind === "ork" && (e.attackT ?? 0) >= 3.8;
         const crouching = e.kind === "ork" && (e.attackT ?? 0) >= 2.2 && (e.attackT ?? 0) < 3.8;
-        const img = e.kind === "ork" ? (jumping ? SPR.orkJumping : crouching ? SPR.orkCrouched : SPR.ork) : SPR[e.kind]; const size = e.kind === "bat" ? 80 : e.kind === "slime" ? 80 : e.kind === "ork" ? 96 : 76;
-        const flip = e.x - e.y > p.x - p.y;
+        const img = e.kind === "ork" ? (jumping ? SPR.orkJumping : crouching ? SPR.orkCrouched : SPR.ork) : e.kind === "scarecrow" && e.hit > 0 ? SPR.scarecrowHit : SPR[e.kind]; const size = e.kind === "bat" ? 80 : e.kind === "slime" ? 80 : e.kind === "ork" ? 96 : e.kind === "scarecrow" ? 100 : 76;
+        const flip = (e.x - e.y > p.x - p.y) !== (e.kind === "scarecrow");
         const jumpProgress = jumping ? Math.max(0, Math.min(1, ((e.attackT ?? 3.8) - 3.8) / 0.55)) : 0;
         const spriteY = e.kind === "bat" ? sy : sy - lift + s * 0.7 - (jumping ? Math.sin(jumpProgress * Math.PI) * 42 : 0);
         if (e.kind === "ork" && (crouching || jumping)) {
@@ -735,6 +775,19 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           ctx.drawImage(img, -width / 2, -height, width, height);
         }
         ctx.restore();
+        if (e.kind === "scarecrow" && (e.damagePopupTimer ?? 0) > 0 && e.damagePopup !== undefined) {
+          const damageValue = Number(e.damagePopup.toFixed(1));
+          const damageY = spriteY - spriteHeight(img, size) - 10 - (1 - (e.damagePopupTimer ?? 0) / 0.9) * 16;
+          ctx.save();
+          ctx.font = "bold 18px sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "rgba(20, 12, 12, 0.9)";
+          ctx.fillStyle = "#ffe072";
+          ctx.strokeText(`-${damageValue}`, sx, damageY);
+          ctx.fillText(`-${damageValue}`, sx, damageY);
+          ctx.restore();
+        }
         const lift2 = e.kind === "boss" || e.kind === "bishop" ? size - s * 0.7 - 10 : 0;
         if (e.kind === "boss" || e.kind === "bishop") { ctx.fillStyle = "#222"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60, 6); ctx.fillStyle = e.kind === "bishop" ? "#a58cff" : "#e84a5f"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60 * (e.hp / e.max), 6); }
       }
@@ -857,7 +910,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       }
       ctx.restore();
     }
-    if (msgT > 0 && !mobileMessageQuery.matches) { ctx.globalAlpha = Math.min(1, msgT); ctx.fillStyle = "#f3e6c4"; ctx.font = "600 18px 'Cinzel', serif"; ctx.textAlign = "center"; ctx.fillText(msg, cw / 2, ch - 40); ctx.globalAlpha = 1; }
+    if (msgT > 0 && !mobileMessageQuery.matches && !(mode === "character-test" && msg.startsWith("Espantalho morreu!"))) { ctx.globalAlpha = Math.min(1, msgT); ctx.fillStyle = "#f3e6c4"; ctx.font = "600 18px 'Cinzel', serif"; ctx.textAlign = "center"; ctx.fillText(msg, cw / 2, ch - 40); ctx.globalAlpha = 1; }
   }
 
   let last = performance.now(), raf = 0, hudT = 0;
@@ -866,7 +919,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (!paused) update(dt);
     render(t);
     hudT -= dt;
-    if (hudT <= 0) { hudT = 0.1; onHud({ hp: p.hp, maxHp: p.maxHp, dmg: p.dmg, rooms: xsVisited(), total: rooms.size, weapon: p.weapon, hasSecondaryWeapon: p.hasSecondaryWeapon, itemCounts: { ...itemCounts }, status, msg, mode, wave, phase: dungeonPhase, phaseCount: mode === "dungeon" ? DUNGEON_PHASE_COUNT : 0, enemiesRemaining: room.enemies.length, waveBreak }); }
+    if (hudT <= 0) { hudT = 0.1; onHud({ hp: p.hp, maxHp: p.maxHp, dmg: p.dmg, rooms: xsVisited(), total: rooms.size, weapon: p.weapon, hasSecondaryWeapon: p.hasSecondaryWeapon, itemCounts: { ...itemCounts }, status, msg, mode, wave, phase: dungeonPhase, phaseCount: mode === "dungeon" ? DUNGEON_PHASE_COUNT : 0, enemiesRemaining: room.enemies.length, waveBreak, scarecrowKills }); }
     raf = requestAnimationFrame(loop);
   };
   const xsVisited = () => [...rooms.values()].filter((r) => r.visited).length;

@@ -42,6 +42,8 @@ import bossSprite from "@/assets/villains/Boss/Luke/Sprite/Luke.png";
 import bishopSprite from "@/assets/villains/Boss/Bispo/Sprite/Bispo.png";
 import crossProjectileSprite from "@/assets/villains/Boss/Bispo/Item/Cruz-projetil.png";
 import orkSprite from "@/assets/villains/Comum/ork.png";
+import scarecrowIdleSprite from "@/assets/characters/Espantalho/Espantalho-1.png";
+import scarecrowHitSprite from "@/assets/characters/Espantalho/Espantalho-2.png";
 import crossbowSprite from "@/assets/characters/Jeff/Itens/sprite-crossbow.png";
 import arrowSprite from "@/assets/characters/Jeff/Itens/sprite-arrow.png";
 import silverProjectileSprite from "@/assets/projetil-dourado.webp";
@@ -51,7 +53,7 @@ import { isCharacterUnlocked } from "./coffee";
 export type WeaponKind = "primary" | "special";
 export type WeaponStyle = "melee" | "ranged";
 export type CharacterId = "jeff" | "kaya" | "josias" | 'zhao' | 'kairo' | 'mister' | 'ayame' | 'eclides';
-export type EnemyId = "slime" | "bat" | "boss" | "bishop" | "ork";
+export type EnemyId = "slime" | "bat" | "boss" | "bishop" | "ork" | "scarecrow";
 export type CharacterDefinition = {
   id: CharacterId;
   name: string;
@@ -82,7 +84,7 @@ export type EnemyDefinition = {
   contactDamage: number;
 };
 export type CharacterState = { hp: number; maxHp: number; dmg: number; spd: number; weapon: WeaponKind; hasSecondaryWeapon: boolean };
-export type EnemyState = { x: number; y: number; hp: number; max: number; spd: number; r: number; kind: EnemyId; hit: number; shotCd: number; moveT: number; attackT?: number; jumpX?: number; jumpY?: number; jumpDx?: number; jumpDy?: number };
+export type EnemyState = { x: number; y: number; hp: number; max: number; spd: number; r: number; kind: EnemyId; hit: number; shotCd: number; moveT: number; damageTaken?: number; damagePopup?: number; damagePopupTimer?: number; attackT?: number; jumpX?: number; jumpY?: number; jumpDx?: number; jumpDy?: number };
 
 export const WEAPONS = {
   ranged: { name: "Besta", label: "BESTA", sprite: crossbowSprite, projectile: arrowSprite },
@@ -107,7 +109,10 @@ export const ENEMIES: Record<EnemyId, EnemyDefinition> = {
   boss: { id: "boss", name: "Luke", sprite: bossSprite, hp: 30, speed: 1.7, radius: 0.5, ranged: false, contactDamage: 3 },
   bishop: { id: "bishop", name: "O Bispo", sprite: bishopSprite, hp: 30, speed: 1.7, radius: 0.5, ranged: false, contactDamage: 1 },
   ork: { id: "ork", name: "Ork", sprite: orkSprite, hp: 12, speed: 0, radius: 0.58, ranged: false, contactDamage: 1 },
+  scarecrow: { id: "scarecrow", name: "Espantalho", sprite: scarecrowIdleSprite, hp: 100, speed: 0, radius: 0.62, ranged: false, contactDamage: 0 },
 };
+
+export const SCARECROW_HIT_SPRITE = scarecrowHitSprite;
 
 export const CHARACTER_SPRITES = { silverProjectile: silverProjectileSprite, goldenProjectile: goldenProjectileSprite, bookDrop: bookDropSprite, crossProjectile: crossProjectileSprite };
 

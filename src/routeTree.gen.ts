@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CharacterTestRouteImport } from './routes/character-test'
 import { Route as DungeonRouteImport } from './routes/dungeon'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as WavesRouteImport } from './routes/waves'
@@ -17,6 +18,11 @@ import { Route as WavesRouteImport } from './routes/waves'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CharacterTestRoute = CharacterTestRouteImport.update({
+  id: '/character-test',
+  path: '/character-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DungeonRoute = DungeonRouteImport.update({
@@ -37,12 +43,14 @@ const WavesRoute = WavesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/character-test': typeof CharacterTestRoute
   '/dungeon': typeof DungeonRoute
   '/shop': typeof ShopRoute
   '/waves': typeof WavesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/character-test': typeof CharacterTestRoute
   '/dungeon': typeof DungeonRoute
   '/shop': typeof ShopRoute
   '/waves': typeof WavesRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/character-test': typeof CharacterTestRoute
   '/dungeon': typeof DungeonRoute
   '/shop': typeof ShopRoute
   '/waves': typeof WavesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dungeon' | '/shop' | '/waves'
+  fullPaths: '/' | '/character-test' | '/dungeon' | '/shop' | '/waves'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dungeon' | '/shop' | '/waves'
-  id: '__root__' | '/' | '/dungeon' | '/shop' | '/waves'
+  to: '/' | '/character-test' | '/dungeon' | '/shop' | '/waves'
+  id: '__root__' | '/' | '/character-test' | '/dungeon' | '/shop' | '/waves'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CharacterTestRoute: typeof CharacterTestRoute
   DungeonRoute: typeof DungeonRoute
   ShopRoute: typeof ShopRoute
   WavesRoute: typeof WavesRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/character-test': {
+      id: '/character-test'
+      path: '/character-test'
+      fullPath: '/character-test'
+      preLoaderRoute: typeof CharacterTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dungeon': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CharacterTestRoute: CharacterTestRoute,
   DungeonRoute: DungeonRoute,
   ShopRoute: ShopRoute,
   WavesRoute: WavesRoute,

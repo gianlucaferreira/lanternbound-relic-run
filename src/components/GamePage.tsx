@@ -41,7 +41,9 @@ export function GamePage({ mode }: { mode: GameMode }) {
   const mobileKeysRef = useRef(new Set<string>());
   const skipWaveRef = useRef<(() => void) | null>(null);
   const resumeRef = useRef<(() => void) | null>(null);
+  const dropTestItemRef = useRef<((kind: Item["kind"]) => void) | null>(null);
   const [hud, setHud] = useState<HUD | null>(null);
+  const [scarecrowKills, setScarecrowKills] = useState(0);
   const [paused, setPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [run, setRun] = useState(0);
@@ -114,12 +116,25 @@ export function GamePage({ mode }: { mode: GameMode }) {
     if (!ref.current) return;
     setHud(null);
     setPaused(false);
-    return startGame(ref.current, setHud, mode, setPaused, (skip) => { skipWaveRef.current = skip; }, character, getCharacterProgress(character.id), () => { awardCharacterXp(character.id); }, (resume) => { resumeRef.current = resume; });
+    setScarecrowKills(0);
+    return startGame(ref.current, setHud, mode, setPaused, (skip) => { skipWaveRef.current = skip; }, character, getCharacterProgress(character.id), mode === "character-test" ? undefined : () => { awardCharacterXp(character.id); }, (resume) => { resumeRef.current = resume; }, (drop) => { dropTestItemRef.current = drop; }, setScarecrowKills);
   }, [run, mode, character]);
 
   return (
     <main className="game-page-shell relative h-screen w-screen overflow-hidden bg-background text-foreground">
       <canvas key={run} ref={ref} className="block h-full w-full" />
+      {mode === "character-test" && <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center px-3">
+        <section aria-label="Itens para testar" className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-lg border border-primary/50 bg-background/90 p-2 shadow-lg backdrop-blur-sm">
+          <span className="px-2 text-xs font-semibold tracking-widest text-primary">DROPAR ITEM</span>
+          {itemIcons.filter(({ kind }) => kind !== "heart").map(({ kind, label, src }) => <button key={kind} type="button" onClick={() => dropTestItemRef.current?.(kind)} className="flex min-h-11 items-center gap-1 rounded border border-primary/40 px-2 text-xs text-foreground transition hover:bg-primary/15" title={`Dropar ${label}`} aria-label={`Dropar ${label}`}>
+            <img src={src} alt="" className="h-7 w-8 object-contain" /><span>{label}</span>
+          </button>)}
+          <button type="button" onClick={() => dropTestItemRef.current?.("heart")} className="flex min-h-11 items-center gap-1 rounded border border-primary/40 px-2 text-xs text-foreground transition hover:bg-primary/15" title="Dropar Coração" aria-label="Dropar Coração"><img src={heartItemSrc} alt="" className="h-7 w-8 object-contain" /><span>Coração</span></button>
+        </section>
+      </div>}
+      {mode === "character-test" && hud?.msg.startsWith("Espantalho morreu!") && <div role="alert" className="pointer-events-none absolute left-1/2 top-24 z-20 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg border border-red-500/70 bg-background/95 px-5 py-3 text-center font-semibold text-red-300 shadow-xl">
+        {hud.msg}
+      </div>}
       <button type="button" className="mobile-fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? "Sair da tela cheia" : "Ativar tela cheia"} title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}>
         <img src={mobileFullScreenButton} className="max-w-8 w-full" />
       </button>
@@ -151,6 +166,7 @@ export function GamePage({ mode }: { mode: GameMode }) {
       </div>
       {hud && <CounterItens itemIcons={itemIcons} hud={hud} />}
       <div className="pointer-events-none absolute right-5 top-4 space-y-2">
+        {mode === "character-test" && <p aria-live="polite" className="rounded border border-primary/50 bg-background/80 px-3 py-2 text-sm font-semibold text-primary">ESPANTALHOS: {scarecrowKills}</p>}
         {hud?.mode === "waves" && <div className="mt-2 rounded border border-primary/50 bg-background/80 px-3 py-2 text-sm text-primary"><strong>ONDA {hud.wave}</strong> · Inimigos restantes: {hud.enemiesRemaining}{hud.waveBreak > 0 && <><div className="text-xs text-muted-foreground">Próxima onda em {Math.ceil(hud.waveBreak)}s · recolha os itens</div><button type="button" onClick={() => skipWaveRef.current?.()} className="pointer-events-auto mt-2 rounded border border-primary px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground">PULAR ESPERA</button></>}</div>}
       </div>
       <div className="pointer-events-none absolute right-5 top-32 space-y-2">
