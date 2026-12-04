@@ -579,7 +579,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           p.hasSecondaryWeapon = true;
           sayItemPickup(`${selectedCharacter.weaponLabels.special} desbloqueada! Pressione Q para trocar de arma.`);
         } else {
-          const weapon: WeaponKind = ["jeff", "josias"].includes(selectedCharacter.id) ? "special" : "primary";
+          const weapon: WeaponKind = ["jeff", "josias", "kairo"].includes(selectedCharacter.id) ? "special" : "primary";
           p.weaponDamage[weapon] += 1;
           sayItemPickup(`${selectedCharacter.weaponLabels[weapon]} reforçada! Dano +1`);
         }
