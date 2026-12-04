@@ -215,7 +215,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       if (selectedCharacter.id === "zhao") p.spd += wasKnife ? -0.8 : 0.8;
       say(`${selectedCharacter.weaponLabels[p.weapon]} equipada!`);
     }
-    if (k === " ") attack();
+    if (k === " " && (selectedCharacter.id === "kairo" && p.weapon === "special" || !e.repeat)) attack();
   };
   const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
@@ -365,7 +365,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (msgT > 0) msgT -= dt;
     if (status !== "play") return;
     p.cd -= dt; p.atk -= dt; p.inv -= dt;
-    if (selectedCharacter.id === "kairo" && keys.has(" ")) attack();
+    if (selectedCharacter.id === "kairo" && p.weapon === "special" && keys.has(" ")) attack();
     if (p.stunT > 0) p.stunT = Math.max(0, p.stunT - dt);
     // Iso-aligned input: up = toward top of screen
     let ix = 0, iy = 0;
