@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Maximize, Minimize, Pause } from "lucide-react";
+import { ChevronDown, ChevronUp, Maximize, Minimize, Pause } from "lucide-react";
 import { startGame, type GameMode, type HUD } from "@/game/engine";
 import potionSrc from "@/assets/itens/sprite-potion.png";
 import potionEmptySrc from "@/assets/itens/sprite-potion-empty.png";
@@ -46,6 +46,7 @@ export function GamePage({ mode }: { mode: GameMode }) {
   const [scarecrowKills, setScarecrowKills] = useState(0);
   const [paused, setPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [testItemsMinimized, setTestItemsMinimized] = useState(false);
   const [run, setRun] = useState(0);
   const [characterId] = useState(getSelectedCharacterId);
   const character = CHARACTERS.find((candidate) => candidate.id === characterId) ?? CHARACTERS[0]!;
@@ -123,13 +124,16 @@ export function GamePage({ mode }: { mode: GameMode }) {
   return (
     <main className="game-page-shell relative h-screen w-screen overflow-hidden bg-background text-foreground">
       <canvas key={run} ref={ref} className="block h-full w-full" />
-      {mode === "character-test" && <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center px-3">
-        <section aria-label="Itens para testar" className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-lg border border-primary/50 bg-background/90 p-2 shadow-lg backdrop-blur-sm">
-          <span className="px-2 text-xs font-semibold tracking-widest text-primary">DROPAR ITEM</span>
-          {itemIcons.filter(({ kind }) => kind !== "heart").map(({ kind, label, src }) => <button key={kind} type="button" onClick={() => dropTestItemRef.current?.(kind)} className="flex min-h-11 items-center gap-1 rounded border border-primary/40 px-2 text-xs text-foreground transition hover:bg-primary/15" title={`Dropar ${label}`} aria-label={`Dropar ${label}`}>
-            <img src={src} alt="" className="h-7 w-8 object-contain" /><span>{label}</span>
+      {mode === "character-test" && <div className="mobile-test-items-position pointer-events-none absolute inset-x-0 top-1 z-5 flex justify-center px-3">
+        <section aria-label="Itens para testar" className={`pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-lg border border-primary/50 bg-background/90 shadow-lg backdrop-blur-sm ${testItemsMinimized ? "gap-1 p-1 md:p-2" : "p-2"}`}>
+          <span className={`px-2 text-xs font-semibold tracking-widest text-primary ${testItemsMinimized ? "hidden" : "mobile-test-items-heading"}`}>DROPAR ITEM</span>
+          {itemIcons.filter(({ kind }) => kind !== "heart").map(({ kind, label, src }) => <button key={kind} type="button" onClick={() => dropTestItemRef.current?.(kind)} className={`flex items-center rounded border border-primary/40 text-xs text-foreground transition hover:bg-primary/15 ${testItemsMinimized ? "h-9 w-9 justify-center p-1" : "min-h-11 gap-1 px-2 mobile-test-item-button"}`} title={`Dropar ${label}`} aria-label={`Dropar ${label}`}>
+            <img src={src} alt="" className={`object-contain ${testItemsMinimized ? "h-7 w-7" : "h-7 w-8 mobile-test-item-icon"}`} /><span className={testItemsMinimized ? "sr-only" : "mobile-test-item-label"}>{label}</span>
           </button>)}
-          <button type="button" onClick={() => dropTestItemRef.current?.("heart")} className="flex min-h-11 items-center gap-1 rounded border border-primary/40 px-2 text-xs text-foreground transition hover:bg-primary/15" title="Dropar Coração" aria-label="Dropar Coração"><img src={heartItemSrc} alt="" className="h-7 w-8 object-contain" /><span>Coração</span></button>
+          <button type="button" onClick={() => dropTestItemRef.current?.("heart")} className={`flex items-center rounded border border-primary/40 text-xs text-foreground transition hover:bg-primary/15 ${testItemsMinimized ? "h-9 w-9 justify-center p-1" : "min-h-11 gap-1 px-2 mobile-test-item-button"}`} title="Dropar Coração" aria-label="Dropar Coração"><img src={heartItemSrc} alt="" className={`object-contain ${testItemsMinimized ? "h-7 w-7" : "h-7 w-8 mobile-test-item-icon"}`} /><span className={testItemsMinimized ? "sr-only" : "mobile-test-item-label"}>Coração</span></button>
+          <button type="button" onClick={() => setTestItemsMinimized((minimized) => !minimized)} className="hidden min-h-9 w-9 items-center justify-center rounded border border-primary/40 text-primary transition hover:bg-primary/15 md:flex" title={testItemsMinimized ? "Expandir barra de itens" : "Minimizar barra de itens"} aria-label={testItemsMinimized ? "Expandir barra de itens" : "Minimizar barra de itens"}>
+            {testItemsMinimized ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+          </button>
         </section>
       </div>}
       {mode === "character-test" && hud?.msg.startsWith("Espantalho morreu!") && <div role="alert" className="pointer-events-none absolute left-1/2 top-24 z-20 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg border border-red-500/70 bg-background/95 px-5 py-3 text-center font-semibold text-red-300 shadow-xl">
