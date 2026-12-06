@@ -250,18 +250,28 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   function clearRoomIfNeeded() {
     if (room.enemies.length || room.cleared) return;
     if (mode === "waves") {
-      completeWave(room, { wave, waveBreak }, say, selectedCharacter.id);
+      completeWave(room, { wave, waveBreak }, say, getBalancedWeaponDrop());
       if (Math.random() < RUNA_DROP_CHANCE) room.items.push({ x: 5.5, y: 5.5, kind: "runa" });
       waveBreak = 10;
       return;
     }
     const visitedRooms = [...rooms.values()].filter((candidate) => candidate.visited).length;
-    const secondaryWeaponDrop = selectedCharacter.id === "eclides" ? "bombCase" : selectedCharacter.id === "kaya" || selectedCharacter.id === "zhao" ? "sword" : "bow";
-    const secondaryWeaponName = selectedCharacter.id === "eclides" ? "maleta de bombas" : selectedCharacter.id === "zhao" ? "faca" : selectedCharacter.id === "kaya" ? "foice" : selectedCharacter.id === "josias" ? "martelo" : selectedCharacter.id === "kairo" ? "Kasino" : "besta";
-    const rangedDrop = selectedCharacter.id === "eclides" ? "sword" : "bow";
-    const rangedDropName = selectedCharacter.id === "eclides" ? "pistola" : "besta";
-    completeDungeonRoom(room, visitedRooms, say, secondaryWeaponDrop, secondaryWeaponName, dungeonPhase === DUNGEON_PHASE_COUNT, rangedDrop, rangedDropName);
+    const balancedWeaponDrop = getBalancedWeaponDrop();
+    const balancedWeaponName = balancedWeaponDrop === "bombCase" ? "maleta de bombas" : selectedCharacter.weaponLabels[balancedWeaponKind()];
+    completeDungeonRoom(room, visitedRooms, say, balancedWeaponDrop, balancedWeaponName, dungeonPhase === DUNGEON_PHASE_COUNT, balancedWeaponDrop, balancedWeaponName);
     if (Math.random() < RUNA_DROP_CHANCE) room.items.push({ x: 5.5, y: 5.5, kind: "runa" });
+  }
+  function getBalancedWeaponDrop(): Item["kind"] {
+    return weaponDropFor(balancedWeaponKind());
+  }
+  function balancedWeaponKind(): WeaponKind {
+    if (!p.hasSecondaryWeapon) return "special";
+    return p.weaponDamage.primary <= p.weaponDamage.special ? "primary" : "special";
+  }
+  function weaponDropFor(weapon: WeaponKind): Item["kind"] {
+    if (selectedCharacter.id === "eclides") return weapon === "special" ? "bombCase" : "sword";
+    if (weapon === "special") return ["jeff", "josias", "kairo"].includes(selectedCharacter.id) ? "bow" : "sword";
+    return ["kaya", "zhao"].includes(selectedCharacter.id) ? "bow" : "sword";
   }
   function removeDefeatedEnemies() {
     const survivors: Enemy[] = [];
