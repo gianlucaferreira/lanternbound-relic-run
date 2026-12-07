@@ -163,15 +163,15 @@ export function GamePage({ mode }: { mode: GameMode }) {
           </button>
         </div>
       </div>}
-      <div className="pointer-events-none absolute left-5 top-4 space-y-2">
-        {hud && <div className="flex space-x-2 items-center">{hud.status === "play" && !paused && <button type="button" className="mobile-pause-button pointer-events-auto" aria-label="Pausar jogo" title="Pausar jogo" onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))}> <img src={pauseButton} className="max-w-8 w-full" /> </button>} {Array.from({ length: hud.maxHp }).map((_, i) => <img className="h-8" key={i} src={i < hud.hp ? potionSrc : potionEmptySrc} />)}</div>}
+      <div className="pointer-events-none absolute left-5 right-5 top-4 space-y-2">
+        {hud && <HealthIndicator hud={hud} paused={paused} onPause={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))} />}
         {hud && <p className="text-sm text-primary">Arma {hud.weapon === "primary" ? "principal" : "especial"}: {character.weaponLabels[hud.weapon]}</p>}
         {hud && <p className="text-xs text-primary">{character.name} · NV. {getCharacterProgress(character.id).level}</p>}
       </div>
       {hud && <CounterItens itemIcons={itemIcons} hud={hud} />}
       <div className="pointer-events-none absolute right-5 top-4 space-y-2">
         {mode === "character-test" && <p aria-live="polite" className="rounded border border-primary/50 bg-background/80 px-3 py-2 text-sm font-semibold text-primary">ESPANTALHOS: {scarecrowKills}</p>}
-        {hud?.mode === "waves" && <div className="mt-2 rounded border border-primary/50 bg-background/80 px-3 py-2 text-sm text-primary"><strong>ONDA {hud.wave}</strong> · Inimigos restantes: {hud.enemiesRemaining}{hud.waveBreak > 0 && <><div className="text-xs text-muted-foreground">Próxima onda em {Math.ceil(hud.waveBreak)}s · recolha os itens</div><button type="button" onClick={() => skipWaveRef.current?.()} className="pointer-events-auto mt-2 rounded border border-primary px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground">PULAR ESPERA</button></>}</div>}
+        {hud?.mode === "waves" && <div className="mt-2 rounded border border-primary/50 bg-background/80 px-3 py-2 text-xs text-primary md:text-sm max-w-32 md:max-w-2xl"><strong>ONDA {hud.wave}</strong> <br className="block md:hidden" /> Inimigos restantes: {hud.enemiesRemaining}{hud.waveBreak > 0 && <><div className="text-xs text-muted-foreground">Próxima onda em {Math.ceil(hud.waveBreak)}s · recolha os itens</div><button type="button" onClick={() => skipWaveRef.current?.()} className="pointer-events-auto mt-2 rounded border border-primary px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground">PULAR ESPERA</button></>}</div>}
       </div>
       <div className="pointer-events-none absolute right-5 top-32 space-y-2">
         {hud?.mode === "dungeon" && <p className="px-3 py-1 text-sm font-semibold text-primary">FASE {hud.phase} / {hud.phaseCount}</p>}
@@ -198,6 +198,50 @@ export function GamePage({ mode }: { mode: GameMode }) {
         </div>
       )}
     </main>
+  );
+}
+
+function HealthIndicator({ hud, paused, onPause }: { hud: HUD; paused: boolean; onPause: () => void }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visibleIcons, setVisibleIcons] = useState(hud.maxHp);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const update = () => {
+      const pauseWidth = window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)").matches ? 48 : 0;
+      const iconWidth = 32;
+      const iconGap = 4;
+      const availableWidth = container.clientWidth - pauseWidth - (pauseWidth ? 8 : 0);
+      const fullWidth = hud.maxHp * iconWidth + Math.max(0, hud.maxHp - 1) * iconGap;
+      if (fullWidth <= availableWidth) {
+        setVisibleIcons(hud.maxHp);
+        return;
+      }
+      const suffixWidth = 28 + String(hud.maxHp).length * 8;
+      const iconsWidth = Math.max(0, Math.floor((availableWidth - suffixWidth - iconGap) / (iconWidth + iconGap)));
+      setVisibleIcons(Math.min(hud.maxHp, iconsWidth));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    window.addEventListener("resize", update);
+    window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)").addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)").removeEventListener("change", update);
+    };
+  }, [hud.maxHp]);
+
+  return (
+    <div ref={containerRef} className="flex w-full max-w-full items-center gap-2">
+      {hud.status === "play" && !paused && <button type="button" className="mobile-pause-button pointer-events-auto shrink-0" aria-label="Pausar jogo" title="Pausar jogo" onClick={onPause}><img src={pauseButton} className="max-w-8 w-full" /></button>}
+      <div className="flex min-w-0 items-center gap-1 overflow-hidden" aria-label={`${hud.hp} de ${hud.maxHp} vidas`}>
+        {Array.from({ length: visibleIcons }).map((_, i) => <img className="h-8 w-auto shrink-0 object-contain" key={i} src={i < hud.hp ? potionSrc : potionEmptySrc} alt="" />)}
+        {visibleIcons < hud.maxHp && <span className="shrink-0 px-1.5 py-0.5 text-sm font-semibold tabular-nums text-primary">×{hud.maxHp - visibleIcons}</span>}
+      </div>
+    </div>
   );
 }
 
