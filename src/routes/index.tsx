@@ -9,6 +9,8 @@ import { getCoffeeCount } from "@/game/coffee";
 import dungeonIcon from "@/assets/menu/menu-dungeon.png"
 import wavesIcon from "@/assets/menu/menu-waves.png"
 import lojaIcon from "@/assets/menu/menu-loja.png"
+import testIcon from "@/assets/menu/menu-teste.webp"
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -90,7 +92,7 @@ function Menu() {
               <img src={wavesIcon} className="action-icon" /><span>SOBREVIVÊNCIA</span>
             </button>
             <button className="menu-action" onClick={() => navigate({ to: "/character-test" })}>
-              <span className="action-icon" aria-hidden="true">🎯</span><span>TESTE DE PERSONAGEM</span>
+              <img src={testIcon} className="action-icon" /><span>MODO DE TESTES</span>
             </button>
             <button className="menu-action" onClick={() => navigate({ to: "/shop" })}>
               <img src={lojaIcon} className="action-icon" /><span>Loja</span><span className="coming-soon">EM BREVE</span>
