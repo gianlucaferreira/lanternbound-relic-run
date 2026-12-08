@@ -219,8 +219,17 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   };
   const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
-  const click = () => attack();
+  let mouseAttackHeld = false;
+  const click = (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    mouseAttackHeld = true;
+    attack();
+  };
+  const releaseMouseAttack = () => { mouseAttackHeld = false; };
   canvas.addEventListener("pointerdown", click);
+  window.addEventListener("pointerup", releaseMouseAttack);
+  window.addEventListener("pointercancel", releaseMouseAttack);
+  window.addEventListener("blur", releaseMouseAttack);
 
   function say(m: string) { msg = m; msgT = m.startsWith("Espantalho morreu!") ? 8 : 3; }
   function sayItemPickup(m: string) {
@@ -375,7 +384,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (msgT > 0) msgT -= dt;
     if (status !== "play") return;
     p.cd -= dt; p.atk -= dt; p.inv -= dt;
-    if (selectedCharacter.id === "kairo" && p.weapon === "special" && keys.has(" ")) attack();
+    if (selectedCharacter.id === "kairo" && p.weapon === "special" && (keys.has(" ") || mouseAttackHeld)) attack();
     if (p.stunT > 0) p.stunT = Math.max(0, p.stunT - dt);
     // Iso-aligned input: up = toward top of screen
     let ix = 0, iy = 0;
@@ -948,5 +957,5 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   const xsVisited = () => [...rooms.values()].filter((r) => r.visited).length;
   raf = requestAnimationFrame(loop);
   canvas.dataset["sceneReady"] = "1";
-  return () => { cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); canvas.removeEventListener("pointerdown", click); };
+  return () => { cancelAnimationFrame(raf); window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); canvas.removeEventListener("pointerdown", click); window.removeEventListener("pointerup", releaseMouseAttack); window.removeEventListener("pointercancel", releaseMouseAttack); window.removeEventListener("blur", releaseMouseAttack); };
 }
