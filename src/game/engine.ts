@@ -756,7 +756,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       d: it.kind === "phaseKey" ? p.x + p.y - 0.001 : it.x + it.y, draw: () => {
         const [sx, sy] = iso(it.x, it.y); const b = it.kind === "phaseKey" ? 0 : Math.sin(t / 250) * 4;
         if (it.kind !== "phaseKey") shadow(sx, sy, 10);
-        const size = it.kind === "sword" && selectedCharacter.id === "zhao" ? 32 : { heart: 40, sword: 48, boots: 44, bow: 56, bombCase: 56, potion: 44, relic: 56, phaseKey: 56, guizo: 48, runa: 42 }[it.kind];
+        const size = it.kind === "sword" && selectedCharacter.id === "zhao" ? 32 : it.kind === "bow" && selectedCharacter.id === "kairo" ? 120 : { heart: 40, sword: 48, boots: 44, bow: 56, bombCase: 56, potion: 44, relic: 56, phaseKey: 56, guizo: 48, runa: 42 }[it.kind];
         if (it.kind === "relic" || it.kind === "phaseKey") {
           // const glow = it.kind === "phaseKey" ? "70,210,255" : "255,220,90";
           // const rg = ctx.createRadialGradient(sx, sy - 24, 2, sx, sy - 24, 40); rg.addColorStop(0, `rgba(${glow},0.7)`); rg.addColorStop(1, `rgba(${glow},0)`); ctx.fillStyle = rg; ctx.fillRect(sx - 40, sy - 64, 80, 80);
