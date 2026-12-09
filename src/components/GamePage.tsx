@@ -27,6 +27,7 @@ import ayameShamisenItemSrc from "@/assets/characters/Ayame/Itens/Shamisen.png";
 import mobileAttackButtonMelee from "@/assets/mobile/botao-ataque-melee.png";
 import mobileAttackButtonRanged from "@/assets/mobile/botao-ataque-ranged.png";
 import mobileAttackButtonJosias from "@/assets/mobile/botao-ataque-josias.png";
+import mobileAttackButtonAyame from "@/assets/mobile/botao-ataque-ayame.png";
 import mobileChangeWeaponButton from "@/assets/mobile/troca-arma.png";
 import mobileFullScreenButton from "@/assets/mobile/full-screen.png";
 import pauseButton from "@/assets/mobile/pause.png";
@@ -90,7 +91,7 @@ export function GamePage({ mode }: { mode: GameMode }) {
   };
 
 
-  const weaponImage = hud && character.weaponStyles[hud.weapon] === "ranged" ? mobileAttackButtonRanged : characterId === "josias" ? mobileAttackButtonJosias : mobileAttackButtonMelee
+  const weaponImage = hud && character.weaponStyles[hud.weapon] === "ranged" ? mobileAttackButtonRanged : characterId === "josias" ? mobileAttackButtonJosias : characterId === "kairo" ? mobileAttackButtonJosias : characterId === 'ayame' ? mobileAttackButtonAyame : mobileAttackButtonMelee
   const resetJoystick = () => {
     for (const key of ["w", "a", "s", "d"]) setMobileKey(key, false);
     const knob = joystickRef.current?.querySelector<HTMLElement>(".mobile-joystick-knob");
