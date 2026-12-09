@@ -15,6 +15,7 @@ import speedItemSrc from "@/assets/itens/spirte-indicador-velocidade.png";
 import relicItemSrc from "@/assets/itens/sprite-cafe.png";
 import guizoItemSrc from "@/assets/itens/Guizo.png";
 import lupasItemSrc from "@/assets/itens/lupa.png";
+import adrenalinaItemSrc from "@/assets/itens/sprite-adrenalina.png";
 import knifeItemSrc from "@/assets/characters/Zhao/Itens/faca-zhao.png";
 import bookDropSrc from "@/assets/characters/Zhao/Itens/livro-drop.png";
 import eclidesPistolItemSrc from "@/assets/characters/Eclides/Itens/Pistola.png";
@@ -53,7 +54,7 @@ export function GamePage({ mode }: { mode: GameMode }) {
     ...(character.id !== "eclides" ? [{ kind: "bow" as const, label: character.id === "kairo" ? "Kasino" : "Arma à distância", src: character.id === "kairo" ? kairoKasinoItemSrc : character.id === "zhao" ? bookDropSrc : character.id === "kaya" ? revolverItemSrc : character.id === "josias" ? hammerItemSrc : crossbowItemSrc }] : []),
     ...(character.id === "eclides" ? [{ kind: "bombCase" as const, label: "Maleta de bombas", src: eclidesBombCaseSrc }] : []),
     { kind: "boots", label: "Velocidade", src: speedItemSrc },
-    { kind: "heart", label: "Vida", src: heartItemSrc },
+    { kind: "adrenalina", label: "Adrenalina", src: adrenalinaItemSrc },
     { kind: "guizo", label: "Guizo", src: guizoItemSrc },
     { kind: "runa", label: "Lupa", src: lupasItemSrc },
   ];

@@ -10,6 +10,7 @@ import bootsItemSrc from "@/assets/itens/sprite-boots.png";
 import relicItemSrc from "@/assets/itens/sprite-cafe.png";
 import guizoItemSrc from "@/assets/itens/Guizo.png";
 import lupaItemSrc from "@/assets/itens/lupa.png";
+import adrenalinaItemSrc from "@/assets/itens/sprite-adrenalina.png";
 import stairItemSrc from "@/assets/mapa/sprite-escada.png";
 import doorSrc from "@/assets/mapa/sprite-porta-fechada.png";
 import openDoorSrc from "@/assets/mapa/sprite-porta-aberta.png";
@@ -61,6 +62,7 @@ const HEAL_DROP_CHANCE = 0.25;
 const HEAL_AMOUNT = 1;
 const GUIZO_DROP_CHANCE = 0.025;
 const RUNA_DROP_CHANCE = 0.04;
+const ADRENALINA_DROP_CHANCE = 0.025;
 const RUNA_MELEE_REACH_BONUS = 0.45;
 const MAX_MELEE_REACH = 2.2;
 const BASE_DAMAGE_INVINCIBILITY_DURATION = 0.8;
@@ -128,11 +130,12 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     phaseKey: SPR.stairItem,
     guizo: SPR.guizoItem,
     runa: SPR.lupaItem,
+    adrenalina: mkImg(adrenalinaItemSrc),
   };
   const ctx = canvas.getContext("2d")!;
   const mobileMessageQuery = window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)");
   const rooms = new Map<string, Room>();
-  const itemCounts: HUD["itemCounts"] = { heart: 0, sword: 0, boots: 0, bow: 0, bombCase: 0, potion: 0, relic: 0, guizo: 0, runa: 0 };
+  const itemCounts: HUD["itemCounts"] = { heart: 0, sword: 0, boots: 0, bow: 0, bombCase: 0, potion: 0, relic: 0, guizo: 0, runa: 0, adrenalina: 0 };
   let dungeonPhase = 1;
   const key = (x: number, y: number) => `${x},${y}`;
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -243,7 +246,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   onDropTestItem?.((kind) => {
     if (mode !== "character-test" || kind === "phaseKey") return;
     room.items.push({ x: Math.max(0.5, Math.min(W - 0.5, p.x + p.fx * 1.05)), y: Math.max(0.5, Math.min(W - 0.5, p.y + p.fy * 1.05)), kind });
-    say(`${kind === "bombCase" ? "Maleta de bombas" : kind === "boots" ? "Botas" : kind === "guizo" ? "Guizo" : kind === "runa" ? "Runa" : kind === "heart" ? "Coração" : kind === "bow" ? "Arma à distância" : kind === "relic" ? "Café" : kind === "potion" ? "Poção" : "Arma"} dropado!`);
+    say(`${kind === "bombCase" ? "Maleta de bombas" : kind === "boots" ? "Botas" : kind === "guizo" ? "Guizo" : kind === "runa" ? "Runa" : kind === "adrenalina" ? "Adrenalina" : kind === "heart" ? "Coração" : kind === "bow" ? "Arma à distância" : kind === "relic" ? "Café" : kind === "potion" ? "Poção" : "Arma"} dropado!`);
   });
   function keepEnemyInsideRoom(enemy: Enemy) {
     enemy.x = Math.max(enemy.r, Math.min(W - enemy.r, enemy.x));
@@ -303,6 +306,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           room.items.push({ x: enemy.x, y: enemy.y, kind: "potion" });
         }
         if (Math.random() < GUIZO_DROP_CHANCE) room.items.push({ x: enemy.x, y: enemy.y, kind: "guizo" });
+        if (Math.random() < ADRENALINA_DROP_CHANCE) room.items.push({ x: enemy.x, y: enemy.y, kind: "adrenalina" });
       }
     }
     room.enemies = survivors;
@@ -611,6 +615,11 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       }
       if (it.kind === "guizo") { p.damageInvDuration += GUIZO_DAMAGE_INVINCIBILITY_BONUS; sayItemPickup("Guizo raro! Invencibilidade após dano aumentada!"); }
       if (it.kind === "runa") { p.meleeReachBonus += RUNA_MELEE_REACH_BONUS; sayItemPickup("Runa do Alcance! Range das armas melee aumentado!"); }
+      if (it.kind === "adrenalina") {
+        p.weaponDamage.primary += 1;
+        p.weaponDamage.special += 1;
+        sayItemPickup("Adrenalina! Dano das armas principal e especial +1");
+      }
       if (it.kind === "relic" && mode !== "character-test") {
         if (mode === "dungeon") addCoffee();
         status = "win";
@@ -756,7 +765,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       d: it.kind === "phaseKey" ? p.x + p.y - 0.001 : it.x + it.y, draw: () => {
         const [sx, sy] = iso(it.x, it.y); const b = it.kind === "phaseKey" ? 0 : Math.sin(t / 250) * 4;
         if (it.kind !== "phaseKey") shadow(sx, sy, 10);
-        const size = it.kind === "sword" && selectedCharacter.id === "zhao" ? 32 : it.kind === "bow" && selectedCharacter.id === "kairo" ? 120 : { heart: 40, sword: 48, boots: 44, bow: 56, bombCase: 42, potion: 44, relic: 56, phaseKey: 56, guizo: 48, runa: 42 }[it.kind];
+        const size = it.kind === "sword" && selectedCharacter.id === "zhao" ? 32 : it.kind === "bow" && selectedCharacter.id === "kairo" ? 120 : { heart: 40, sword: 48, boots: 44, bow: 56, bombCase: 42, potion: 44, relic: 56, phaseKey: 56, guizo: 48, runa: 42, adrenalina: 36 }[it.kind];
         if (it.kind === "relic" || it.kind === "phaseKey") {
           // const glow = it.kind === "phaseKey" ? "70,210,255" : "255,220,90";
           // const rg = ctx.createRadialGradient(sx, sy - 24, 2, sx, sy - 24, 40); rg.addColorStop(0, `rgba(${glow},0.7)`); rg.addColorStop(1, `rgba(${glow},0)`); ctx.fillStyle = rg; ctx.fillRect(sx - 40, sy - 64, 80, 80);
