@@ -29,6 +29,8 @@ import knifeItemSrc from "@/assets/characters/Zhao/Itens/faca-zhao.png";
 import bookDropSrc from "@/assets/characters/Zhao/Itens/livro-drop.png";
 import eclidesCaseSrc from "@/assets/characters/Eclides/Itens/Maleta.png";
 import eclidesPistolItemSrc from "@/assets/characters/Eclides/Itens/Pistola.png";
+import ayameBowItemSrc from "@/assets/characters/Ayame/Itens/Arco-flecha.png";
+import ayameShamisenItemSrc from "@/assets/characters/Ayame/Itens/Shamisen.png";
 import explosionOneSrc from "@/assets/explosao-1.png";
 import explosionTwoSrc from "@/assets/explosao-2.png";
 
@@ -95,7 +97,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     scarecrowHit: mkImg(SCARECROW_HIT_SPRITE),
     orkCrouched: mkImg(orkCrouchedSrc),
     orkJumping: mkImg(orkJumpingSrc),
-    playerProjectile: mkImg(selectedCharacter.id === "zhao" || selectedCharacter.id === "kairo" ? selectedCharacter.sprites.projectile : selectedCharacter.id === "kaya" || selectedCharacter.id === "eclides" ? CHARACTER_SPRITES.goldenProjectile : WEAPONS.ranged.projectile),
+    playerProjectile: mkImg(selectedCharacter.id === "zhao" || selectedCharacter.id === "kairo" || selectedCharacter.id === "ayame" ? selectedCharacter.sprites.projectile : selectedCharacter.id === "kaya" || selectedCharacter.id === "eclides" ? CHARACTER_SPRITES.goldenProjectile : WEAPONS.ranged.projectile),
     bombProjectile: mkImg(selectedCharacter.bombProjectile ?? WEAPONS.ranged.projectile),
     explosions: [mkImg(explosionOneSrc), mkImg(explosionTwoSrc)],
     projectile: mkImg(CHARACTER_SPRITES.goldenProjectile),
@@ -121,9 +123,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   };
   const ITEM_SPRITES: Record<Item["kind"], HTMLImageElement> = {
     heart: SPR.heartItem,
-    sword: mkImg(selectedCharacter.id === "kairo" ? KAIRO_WEAPON_SPRITES.crossbow : selectedCharacter.id === "eclides" ? eclidesPistolItemSrc : selectedCharacter.id === "zhao" ? knifeItemSrc : selectedCharacter.id === "kaya" ? scytheItemSrc : selectedCharacter.id === "josias" ? brassKnucklesItemSrc : swordItemSrc),
+    sword: mkImg(selectedCharacter.id === "ayame" ? ayameShamisenItemSrc : selectedCharacter.id === "kairo" ? KAIRO_WEAPON_SPRITES.crossbow : selectedCharacter.id === "eclides" ? eclidesPistolItemSrc : selectedCharacter.id === "zhao" ? knifeItemSrc : selectedCharacter.id === "kaya" ? scytheItemSrc : selectedCharacter.id === "josias" ? brassKnucklesItemSrc : swordItemSrc),
     boots: SPR.bootsItem,
-    bow: mkImg(selectedCharacter.id === "kairo" ? KAIRO_WEAPON_SPRITES.kasino : selectedCharacter.id === "zhao" ? bookDropSrc : selectedCharacter.id === "kaya" ? revolverItemSrc : selectedCharacter.id === "josias" ? hammerItemSrc : WEAPONS.ranged.sprite),
+    bow: mkImg(selectedCharacter.id === "ayame" ? ayameBowItemSrc : selectedCharacter.id === "kairo" ? KAIRO_WEAPON_SPRITES.kasino : selectedCharacter.id === "zhao" ? bookDropSrc : selectedCharacter.id === "kaya" ? revolverItemSrc : selectedCharacter.id === "josias" ? hammerItemSrc : WEAPONS.ranged.sprite),
     bombCase: mkImg(eclidesCaseSrc),
     potion: SPR.potion,
     relic: SPR.relicItem,
@@ -159,7 +161,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     return { gx, gy, enemies, items: [], cleared: kind === "start", visited: kind === "start", kind };
   }
 
-  const p = { x: 5.5, y: mode === "character-test" ? 8.3 : 5.5, ...createCharacterState(selectedCharacter), hasSecondaryWeapon: selectedCharacter.id === "kairo" ? mode !== "dungeon" : selectedCharacter.id === "eclides" || (selectedCharacter.id === "zhao" ? mode !== "dungeon" : !["jeff", "kaya", "josias"].includes(selectedCharacter.id) || mode !== "dungeon"), fx: mode === "character-test" ? -1 : 0, fy: mode === "character-test" ? -1 : 1, atk: 0, cd: 0, inv: 0, stunT: 0, damageInvDuration: BASE_DAMAGE_INVINCIBILITY_DURATION, meleeReachBonus: 0 };
+  const p = { x: 5.5, y: mode === "character-test" ? 8.3 : 5.5, ...createCharacterState(selectedCharacter), hasSecondaryWeapon: selectedCharacter.id === "kairo" ? mode !== "dungeon" : selectedCharacter.id === "eclides" || (selectedCharacter.id === "zhao" || selectedCharacter.id === "ayame" ? mode !== "dungeon" : !["jeff", "kaya", "josias"].includes(selectedCharacter.id) || mode !== "dungeon"), fx: mode === "character-test" ? -1 : 0, fy: mode === "character-test" ? -1 : 1, atk: 0, cd: 0, inv: 0, stunT: 0, damageInvDuration: BASE_DAMAGE_INVINCIBILITY_DURATION, meleeReachBonus: 0 };
   if (selectedCharacter.id === "eclides" && mode === "dungeon") p.hasSecondaryWeapon = false;
   const projectiles: Projectile[] = [];
   const explosions: { x: number; y: number; age: number }[] = [];
@@ -181,6 +183,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   };
   onSkipWave?.(skipWave);
   const keys = new Set<string>();
+  let ayameChargeStarted = 0;
+  let ayameChargedDamage = 1;
+  let ayameChargePending = false;
   const resume = () => {
     if (!paused || status !== "play") return;
     paused = false;
@@ -218,17 +223,36 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       if (selectedCharacter.id === "zhao") p.spd += wasKnife ? -0.8 : 0.8;
       say(`${selectedCharacter.weaponLabels[p.weapon]} equipada!`);
     }
-    if (k === " " && (selectedCharacter.id === "kairo" && p.weapon === "special" || !e.repeat)) attack();
+    if (k === " " && selectedCharacter.id === "ayame" && p.weapon === "primary") {
+      if (!ayameChargePending) { ayameChargePending = true; ayameChargeStarted = performance.now(); }
+    } else if (k === " " && (selectedCharacter.id === "kairo" && p.weapon === "special" || !e.repeat)) attack();
   };
-  const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+  const ku = (e: KeyboardEvent) => {
+    keys.delete(e.key.toLowerCase());
+    if (e.key === " " && ayameChargePending) {
+      ayameChargedDamage = 1 + Math.min(2, (performance.now() - ayameChargeStarted) / 1000);
+      ayameChargePending = false;
+      attack();
+    }
+  };
   window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
   let mouseAttackHeld = false;
   const click = (event: PointerEvent) => {
     if (event.button !== 0) return;
     mouseAttackHeld = true;
-    attack();
+    if (selectedCharacter.id === "ayame" && p.weapon === "primary") {
+      ayameChargePending = true;
+      ayameChargeStarted = performance.now();
+    } else attack();
   };
-  const releaseMouseAttack = () => { mouseAttackHeld = false; };
+  const releaseMouseAttack = () => {
+    mouseAttackHeld = false;
+    if (ayameChargePending) {
+      ayameChargedDamage = 1 + Math.min(2, (performance.now() - ayameChargeStarted) / 1000);
+      ayameChargePending = false;
+      attack();
+    }
+  };
   canvas.addEventListener("pointerdown", click);
   window.addEventListener("pointerup", releaseMouseAttack);
   window.addEventListener("pointercancel", releaseMouseAttack);
@@ -282,6 +306,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   }
   function weaponDropFor(weapon: WeaponKind): Item["kind"] {
     if (selectedCharacter.id === "eclides") return weapon === "special" ? "bombCase" : "sword";
+    if (selectedCharacter.id === "ayame") return weapon === "special" ? "sword" : "bow";
     if (weapon === "special") return ["jeff", "josias", "kairo"].includes(selectedCharacter.id) ? "bow" : "sword";
     return ["kaya", "zhao"].includes(selectedCharacter.id) ? "bow" : "sword";
   }
@@ -315,13 +340,31 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
   function attack() {
     if (p.cd > 0 || status !== "play") return;
     const isKairoKasino = selectedCharacter.id === "kairo" && p.weapon === "special";
-    p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : isKairoKasino ? 0.42 : 0.18;
+    const isAyameShamisen = selectedCharacter.id === "ayame" && p.weapon === "special";
+    p.atk = selectedCharacter.id === "eclides" && p.weapon === "special" ? 1.8 : isKairoKasino ? 0.42 : isAyameShamisen ? 0.36 : 0.18;
     if (selectedCharacter.id === "eclides" && p.weapon === "special") {
       p.cd = 1.5;
       projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 5.5, vy: p.fy * 5.5, life: 0.65, flightTime: 0.65, owner: "player", damage: p.weaponDamage[p.weapon] + 3, explosive: true });
       return;
     }
     const isJosiasHammer = selectedCharacter.id === "josias" && p.weapon === "special";
+    if (selectedCharacter.id === "ayame" && p.weapon === "primary") {
+      p.cd = 0.42;
+      projectiles.push({ x: p.x + p.fx * 0.45, y: p.y + p.fy * 0.45, vx: p.fx * 15, vy: p.fy * 15, life: 1.2, owner: "player", damage: p.weaponDamage.primary * ayameChargedDamage });
+      ayameChargedDamage = 1;
+      return;
+    }
+    if (isAyameShamisen) {
+      p.cd = 0.36;
+      for (const enemy of room.enemies) {
+        if (Math.hypot(enemy.x - p.x, enemy.y - p.y) > 2.2 + enemy.r) continue;
+        if (enemy.kind === "scarecrow") damageScarecrow(enemy, p.weaponDamage.special);
+        else { enemy.hp -= p.weaponDamage.special; enemy.hit = 0.2; }
+      }
+      removeDefeatedEnemies();
+      clearRoomIfNeeded();
+      return;
+    }
     if (selectedCharacter.weaponStyles[p.weapon] === "ranged") {
       const isZhaoBook = selectedCharacter.id === "zhao";
       p.cd = isZhaoBook ? 0.62 : 0.42;
@@ -388,7 +431,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (msgT > 0) msgT -= dt;
     if (status !== "play") return;
     p.cd -= dt; p.atk -= dt; p.inv -= dt;
-    if (selectedCharacter.id === "kairo" && p.weapon === "special" && (keys.has(" ") || mouseAttackHeld)) attack();
+    if ((selectedCharacter.id === "kairo" || selectedCharacter.id === "ayame" && p.weapon === "special") && (keys.has(" ") || mouseAttackHeld)) attack();
     if (p.stunT > 0) p.stunT = Math.max(0, p.stunT - dt);
     // Iso-aligned input: up = toward top of screen
     let ix = 0, iy = 0;
@@ -584,12 +627,12 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
       itemCounts[it.kind] += 1;
       if (it.kind === "heart") { p.maxHp += 1; p.hp = p.maxHp; sayItemPickup("Coração! Vida máxima +1"); }
       if (it.kind === "sword") {
-        if (!p.hasSecondaryWeapon && (selectedCharacter.id === "kaya" || selectedCharacter.id === "zhao")) {
+        if (!p.hasSecondaryWeapon && (selectedCharacter.id === "kaya" || selectedCharacter.id === "zhao" || selectedCharacter.id === "ayame")) {
           p.hasSecondaryWeapon = true;
-          sayItemPickup(`${selectedCharacter.weaponLabels.special} desbloqueada! Pressione Q para trocar de arma.`);
+          sayItemPickup(`${selectedCharacter.weaponLabels.special} desbloqueado! Pressione Q para trocar de arma.`);
         } else {
-          p.weaponDamage[(["kaya", "zhao"].includes(selectedCharacter.id) ? "special" : "primary")] += 1;
-          sayItemPickup(`${selectedCharacter.weaponLabels[(["kaya", "zhao"].includes(selectedCharacter.id) ? "special" : "primary")]} aprimorada! Dano +1`);
+          p.weaponDamage[(selectedCharacter.id === "ayame" || selectedCharacter.id === "kaya" || selectedCharacter.id === "zhao" ? "special" : "primary")] += 1;
+          sayItemPickup(`${selectedCharacter.weaponLabels[(selectedCharacter.id === "ayame" || selectedCharacter.id === "kaya" || selectedCharacter.id === "zhao" ? "special" : "primary")]} aprimorada! Dano +1`);
         }
       }
       if (it.kind === "bombCase" && selectedCharacter.id === "eclides") {
@@ -891,7 +934,8 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         // Josias's punch uses a sweeping line; the hammer and other melee weapons use the shared two-frame swing.
         const isJosiasPunch = selectedCharacter.id === "josias" && p.weapon === "primary";
         const isKairoKasino = selectedCharacter.id === "kairo" && p.weapon === "special";
-        const attackAnimationDuration = isKairoKasino ? 0.42 : 0.18;
+        const isAyameShamisen = selectedCharacter.id === "ayame" && p.weapon === "special";
+        const attackAnimationDuration = isKairoKasino || isAyameShamisen ? 0.42 : 0.18;
         const isMeleeAttack = selectedCharacter.weaponStyles[p.weapon] === "melee";
         const [hx] = [(p.fx - p.fy)];
         const flipHero = selectedCharacter.id === "kairo" ? hx > 0.05 : hx < -0.05;
@@ -900,7 +944,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         const heroSource = isHammerAttack ? selectedCharacter.sprites.rangedAttack ?? selectedCharacter.sprites.ranged : getCharacterSprite(selectedCharacter, p.weapon, p.atk > 0);
         const isEclidesBomb = selectedCharacter.id === "eclides" && p.weapon === "special";
         const isKairoAttacking = selectedCharacter.id === "kairo" && p.weapon === "special" && p.atk > 0;
-        const heroSprite = isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : isKairoAttacking && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
+        const heroSprite = selectedCharacter.id === "ayame" && p.weapon === "primary" && ayameChargePending ? SPR.heroRangedAttack : selectedCharacter.id === "ayame" && isAyameShamisen && p.atk > 0 && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : isKairoAttacking && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
         if (heroSprite.complete && heroSprite.naturalWidth > 0) {
           const isKayaIdleScythe = selectedCharacter.id === "kaya" && heroSource === selectedCharacter.sprites.melee;
           const height = HERO_RENDER_HEIGHT * (isKairoAttacking ? 1 : isKayaIdleScythe ? 1.1 : 1);

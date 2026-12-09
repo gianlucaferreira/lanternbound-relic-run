@@ -12,6 +12,12 @@ import kairoCrossbowItem from "@/assets/characters/Kairo/Itens/sprite-crossbow.p
 import kairoArrow from "@/assets/characters/Kairo/Itens/sprite-arrow.png";
 import misterPortrait from "@/assets/characters/MisterM/Mister.png";
 import ayamePortrait from "@/assets/characters/Ayame/Portrait/Ayame.png";
+import ayameBowIdle from "@/assets/characters/Ayame/Sprites/Ayame-idle.png";
+import ayameBowAttack from "@/assets/characters/Ayame/Sprites/Ayame-atirando.png";
+import ayameShamisenIdle from "@/assets/characters/Ayame/Sprites/Ayame-Shamisen-idle.png";
+import ayameShamisenAttackOne from "@/assets/characters/Ayame/Sprites/Ayame-tocando-1.png";
+import ayameShamisenAttackTwo from "@/assets/characters/Ayame/Sprites/Ayame-tocando-2.png";
+import ayameArrow from "@/assets/characters/Ayame/Itens/flecha.png";
 import eclidesPortrait from "@/assets/characters/Eclides/Portrait/Eclides.png";
 import eclidesPistolSprite from "@/assets/characters/Eclides/Sprites/Idle-pistola.png";
 import eclidesBombSprite from "@/assets/characters/Eclides/Sprites/Idle-mina.png";
@@ -98,7 +104,7 @@ export const CHARACTERS: CharacterDefinition[] = [
 
   { id: 'kairo', available: true, name: 'KAIRO HENRIQUE ARMANDO FILHO', title: "PROGRAMADOR", primaryWeapon: "BESTA", specialWeapon: "KASINO", weaponStyles: { primary: "ranged", special: "melee" }, weaponLabels: { primary: 'BESTA', special: 'KASINO' }, portrait: kairoPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: kairoKasinoSprite, ranged: kairoCrossbowSprite, attack: kairoKasinoAttackOne, rangedAttack: kairoCrossbowSprite, projectile: kairoArrow }, attackFrameTwo: kairoKasinoAttackTwo },
   { id: 'mister', available: false, name: 'MISTER M', title: "ILUSIONISTA", primaryWeapon: "CALMA", specialWeapon: "CALMA", weaponStyles: { primary: "melee", special: "ranged" }, weaponLabels: { primary: 'CALMA', special: 'CALMA' }, portrait: misterPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: josiasSprite, ranged: josiasRangedSprite, attack: josiasAttackSprite, projectile: '' } },
-  { id: 'ayame', available: false, name: 'AYAME KURENAI', title: "ARTISTA", primaryWeapon: "CALMA", specialWeapon: "CALMA", weaponStyles: { primary: "ranged", special: "melee" }, weaponLabels: { primary: 'CALMA', special: 'CALMA' }, portrait: ayamePortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: josiasSprite, ranged: josiasRangedSprite, attack: josiasAttackSprite, projectile: '' } },
+  { id: 'ayame', available: true, name: 'AYAME KURENAI', title: "ARTISTA", primaryWeapon: "ARCO E FLECHA", specialWeapon: "SHAMISEN", weaponStyles: { primary: "ranged", special: "melee" }, weaponLabels: { primary: 'ARCO E FLECHA', special: 'SHAMISEN' }, portrait: ayamePortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: ayameShamisenIdle, ranged: ayameBowIdle, attack: ayameShamisenAttackOne, rangedAttack: ayameBowAttack, projectile: ayameArrow }, specialSprite: ayameShamisenIdle, attackFrameTwo: ayameShamisenAttackTwo },
   { id: 'eclides', available: true, name: 'ECLIDES', title: "O GUIA", primaryWeapon: "PISTOLA", specialWeapon: "BOMBA", weaponStyles: { primary: "ranged", special: "ranged" }, weaponLabels: { primary: 'PISTOLA', special: 'BOMBA' }, portrait: eclidesPortrait, playable: true, stats: { hp: 6, damage: 1, speed: 3.2 }, sprites: { melee: eclidesPistolSprite, ranged: eclidesPistolSprite, attack: eclidesPistolSprite, rangedAttack: eclidesThrowSprite, projectile: '' }, specialSprite: eclidesBombSprite, bombThrowSprite: eclidesBombThrowSprite, bombProjectile: eclidesBombProjectile },
 ];
 
@@ -130,6 +136,7 @@ export function createEnemy(id: EnemyId, x: number, y: number, overrides: Partia
 
 export function getCharacterSprite(character: CharacterDefinition | undefined, weapon: WeaponKind, attacking = false): string {
   const selected = character ?? CHARACTERS[0]!;
+  if (selected.id === "ayame" && weapon === "special") return attacking ? selected.sprites.attack : selected.specialSprite ?? selected.sprites.melee;
   if (selected.id === "eclides") return weapon === "special" ? attacking ? selected.sprites.rangedAttack ?? selected.specialSprite ?? selected.sprites.ranged : selected.specialSprite ?? selected.sprites.ranged : selected.sprites.ranged;
   if (selected.id === "josias" && weapon === "special") return attacking ? selected.sprites.rangedAttack ?? selected.sprites.ranged : selected.sprites.ranged;
   if (selected.weaponStyles[weapon] === "ranged") return attacking ? selected.sprites.rangedAttack ?? selected.sprites.ranged : selected.sprites.ranged;
