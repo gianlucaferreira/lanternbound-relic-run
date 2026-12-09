@@ -31,6 +31,7 @@ import eclidesCaseSrc from "@/assets/characters/Eclides/Itens/Maleta.png";
 import eclidesPistolItemSrc from "@/assets/characters/Eclides/Itens/Pistola.png";
 import ayameBowItemSrc from "@/assets/characters/Ayame/Itens/Arco-flecha.png";
 import ayameShamisenItemSrc from "@/assets/characters/Ayame/Itens/Shamisen.png";
+import ayameChargedSrc from "@/assets/characters/Ayame/Sprites/Ayame-carregado.png";
 import explosionOneSrc from "@/assets/explosao-1.png";
 import explosionTwoSrc from "@/assets/explosao-2.png";
 
@@ -40,6 +41,7 @@ import lampTwoSrc from "@/assets/mapa/sprite-lampada-2.png";
 import attackCursorSrc from "@/assets/sprite-attack-cursor.png";
 import swordSlashFrameOneSrc from "@/assets/sprite-corte.png";
 import swordSlashFrameTwoSrc from "@/assets/sprite-corte-2.png";
+import waveSpriteSrc from "@/assets/sprite-onda.png";
 import punchLineSrc from "@/assets/sprite-soco.png";
 
 import { CHARACTER_SPRITES, CHARACTERS, ENEMIES, KAIRO_WEAPON_SPRITES, SCARECROW_HIT_SPRITE, WEAPONS, createCharacterState, createEnemy, getCharacterSprite, type CharacterDefinition, type CharacterProgress } from "./characters";
@@ -88,6 +90,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     heroSpecial: mkImg(selectedCharacter.specialSprite ?? selectedCharacter.sprites.ranged),
     heroBombThrow: mkImg(selectedCharacter.bombThrowSprite ?? selectedCharacter.sprites.ranged),
     heroRangedAttack: selectedCharacter.sprites.rangedAttack ? mkImg(selectedCharacter.sprites.rangedAttack) : mkImg(selectedCharacter.sprites.ranged),
+    ayameCharged: mkImg(ayameChargedSrc),
     slime: mkImg(ENEMIES.slime.sprite),
     bat: mkImg(ENEMIES.bat.sprite),
     boss: mkImg(ENEMIES.boss.sprite),
@@ -119,6 +122,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     lupaItem: mkImg(lupaItemSrc),
     attackCursor: mkImg(attackCursorSrc),
     swordSlashFrames: [mkImg(swordSlashFrameOneSrc), mkImg(swordSlashFrameTwoSrc)],
+    wave: mkImg(waveSpriteSrc),
     punchLine: mkImg(punchLineSrc),
   };
   const ITEM_SPRITES: Record<Item["kind"], HTMLImageElement> = {
@@ -357,7 +361,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (isAyameShamisen) {
       p.cd = 0.36;
       for (const enemy of room.enemies) {
-        if (Math.hypot(enemy.x - p.x, enemy.y - p.y) > 2.2 + enemy.r) continue;
+        if (Math.hypot(enemy.x - p.x, enemy.y - p.y) > 1.4 + p.meleeReachBonus + enemy.r) continue;
         if (enemy.kind === "scarecrow") damageScarecrow(enemy, p.weaponDamage.special);
         else { enemy.hp -= p.weaponDamage.special; enemy.hit = 0.2; }
       }
@@ -441,7 +445,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     if (keys.has("d") || keys.has("arrowright")) { ix += 1; iy -= 1; }
     const l = Math.hypot(ix, iy);
     if (l) { ix /= l; iy /= l; p.fx = ix; p.fy = iy; }
-    if (p.stunT > 0) ix = iy = 0;
+    if (p.stunT > 0 || selectedCharacter.id === "ayame" && p.weapon === "special" && (p.atk > 0 || keys.has(" ") || mouseAttackHeld)) ix = iy = 0;
     let nx = p.x + ix * p.spd * dt, ny = p.y + iy * p.spd * dt;
     const mid = (v: number) => Math.abs(v - 5.5) < 0.8;
     const open = mode === "dungeon" && room.cleared;
@@ -939,15 +943,42 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         const isMeleeAttack = selectedCharacter.weaponStyles[p.weapon] === "melee";
         const [hx] = [(p.fx - p.fy)];
         const flipHero = selectedCharacter.id === "kairo" ? hx > 0.05 : hx < -0.05;
+        if (isAyameShamisen && p.atk > 0 && SPR.wave.complete && SPR.wave.naturalWidth > 0) {
+          const [centerX, centerY] = iso(p.x, p.y);
+          const progress = Math.min(1, Math.max(0, (0.36 - p.atk) / 0.36));
+          const waveRadius = 0.25 + progress * (1.4 + p.meleeReachBonus);
+          const attackFade = Math.min(1, p.atk / 0.07);
+          ctx.save();
+          for (let index = 0; index < 4; index++) {
+            const angle = (index / 4) * Math.PI * 2;
+            const directionX = Math.cos(angle) * TW;
+            const directionY = Math.sin(angle) * TH;
+            const horizontalOffset = Math.abs(directionX) > Math.abs(directionY) ? 0.7 : 1;
+            const x = centerX + directionX * waveRadius * horizontalOffset;
+            const y = centerY + directionY * waveRadius + 2;
+            const distance = Math.hypot((x - centerX) / TW, (y - centerY) / TH);
+            const waveSize = 44 + distance * 18;
+            const waveWidth = spriteWidth(SPR.wave, waveSize);
+            const waveHeight = spriteHeight(SPR.wave, waveSize);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.atan2(directionY, directionX));
+            ctx.globalAlpha = attackFade / (1 + distance * 0.35);
+            ctx.drawImage(SPR.wave, -waveWidth / 2, -waveHeight / 2, waveWidth, waveHeight);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
         ctx.save(); ctx.translate(sx, sy + 4); if (flipHero) ctx.scale(-1, 1);
         const isHammerAttack = selectedCharacter.id === "josias" && p.weapon === "special" && p.atk > 0;
         const heroSource = isHammerAttack ? selectedCharacter.sprites.rangedAttack ?? selectedCharacter.sprites.ranged : getCharacterSprite(selectedCharacter, p.weapon, p.atk > 0);
         const isEclidesBomb = selectedCharacter.id === "eclides" && p.weapon === "special";
         const isKairoAttacking = selectedCharacter.id === "kairo" && p.weapon === "special" && p.atk > 0;
-        const heroSprite = selectedCharacter.id === "ayame" && p.weapon === "primary" && ayameChargePending ? SPR.heroRangedAttack : selectedCharacter.id === "ayame" && isAyameShamisen && p.atk > 0 && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : isKairoAttacking && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
+        const isAyameFullyCharged = selectedCharacter.id === "ayame" && p.weapon === "primary" && ayameChargePending && performance.now() - ayameChargeStarted >= 2000;
+        const heroSprite = isAyameFullyCharged ? SPR.ayameCharged : selectedCharacter.id === "ayame" && p.weapon === "primary" && ayameChargePending ? SPR.heroRangedAttack : selectedCharacter.id === "ayame" && isAyameShamisen && p.atk > 0 && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : isHammerAttack ? SPR.heroRangedAttack : isEclidesBomb && p.atk > 0 ? p.atk > 1.5 ? SPR.heroBombThrow : SPR.heroRangedAttack : isKairoAttacking && 0.42 - p.atk >= 0.21 ? SPR.heroKasinoAttackTwo : heroSource === selectedCharacter.specialSprite ? SPR.heroSpecial : heroSource === selectedCharacter.sprites.melee ? SPR.hero : heroSource === selectedCharacter.sprites.ranged ? SPR.heroRanged : selectedCharacter.weaponStyles[p.weapon] === "ranged" ? SPR.heroRangedAttack : SPR.heroAttack;
         if (heroSprite.complete && heroSprite.naturalWidth > 0) {
           const isKayaIdleScythe = selectedCharacter.id === "kaya" && heroSource === selectedCharacter.sprites.melee;
-          const height = HERO_RENDER_HEIGHT * (isKairoAttacking ? 1 : isKayaIdleScythe ? 1.1 : 1);
+          const height = HERO_RENDER_HEIGHT * (isAyameShamisen && p.atk > 0 ? 0.9 : isKairoAttacking ? 1 : isKayaIdleScythe ? 1.1 : 1);
           const width = height * heroSprite.naturalWidth / heroSprite.naturalHeight;
           ctx.drawImage(heroSprite, -width / 2, -height, width, height);
         }
@@ -955,7 +986,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         if (isMeleeAttack && p.atk > 0) {
           const elapsed = attackAnimationDuration - p.atk;
           const frame = isJosiasPunch || isKairoKasino ? SPR.punchLine : SPR.swordSlashFrames[Math.min(1, Math.floor(elapsed / 0.09))]!;
-          if (frame.complete && frame.naturalWidth > 0) {
+          if (!isAyameShamisen && frame.complete && frame.naturalWidth > 0) {
             const isJosiasHammer = selectedCharacter.id === "josias" && p.weapon === "special";
             const progress = Math.min(1, elapsed / attackAnimationDuration);
             const josiasFacingDown = isJosiasPunch && p.fx > 0.5 && p.fy > 0.5;
