@@ -11,7 +11,7 @@ import kairoKasinoAttackTwo from "@/assets/characters/Kairo/Sprites/Kasino-ataqu
 import kairoCrossbowItem from "@/assets/characters/Kairo/Itens/sprite-crossbow.png";
 import kairoArrow from "@/assets/characters/Kairo/Itens/sprite-arrow.png";
 import misterPortrait from "@/assets/characters/MisterM/Mister.png";
-import ayamePortrait from "@/assets/characters/Ayame/Ayame.png";
+import ayamePortrait from "@/assets/characters/Ayame/Portrait/Ayame.png";
 import eclidesPortrait from "@/assets/characters/Eclides/Portrait/Eclides.png";
 import eclidesPistolSprite from "@/assets/characters/Eclides/Sprites/Idle-pistola.png";
 import eclidesBombSprite from "@/assets/characters/Eclides/Sprites/Idle-mina.png";

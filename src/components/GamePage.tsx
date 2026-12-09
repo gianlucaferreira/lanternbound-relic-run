@@ -248,7 +248,7 @@ function CounterItens({ itemIcons, hud }: { itemIcons: ItemIcon[], hud: HUD }) {
   return (
     <div className="mobile-item-counters pointer-events-none absolute right-5 bottom-4 flex max-w-64 flex-wrap gap-x-3 gap-y-1 rounded px-2 py-1.5" aria-label="Itens coletados durante a partida">
       {itemIcons.map(({ kind, label, src }) => <div key={kind} className="flex items-center gap-1" title={`${label}: ${hud.itemCounts[kind]}`} aria-label={`${label}: ${hud.itemCounts[kind]}`}>
-        <img className="w-10 max-w-8 max-h-8 object-contain" src={src} alt="" />
+        <img className="w-10 max-w-10 max-h-8 object-contain" src={src} alt="" />
         <span className="text-md font-title font-semibold tabular-nums text-primary">{hud.itemCounts[kind]}</span>
       </div>)}
     </div>
