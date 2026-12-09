@@ -137,7 +137,17 @@
     line-height: 1.2;
     text-align: center;
     touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     box-shadow: 0 3px 12px rgb(0 0 0 / 35%);
+  }
+
+  .mobile-action-button img {
+    pointer-events: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
   }
 
   .mobile-action-button:active {

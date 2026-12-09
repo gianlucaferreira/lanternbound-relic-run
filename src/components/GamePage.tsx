@@ -156,8 +156,8 @@ export function GamePage({ mode }: { mode: GameMode }) {
           onLostPointerCapture={resetJoystick}
         ><span className="mobile-joystick-knob" /></div>
         <div className="mobile-action-buttons">
-          <button type="button" className="mobile-action-button" aria-label="Atacar" onPointerDown={(event) => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); setMobileKey(" ", true); }} onPointerUp={() => setMobileKey(" ", false)} onPointerCancel={() => setMobileKey(" ", false)} onClick={(event) => { if (event.detail === 0) { setMobileKey(" ", true); setMobileKey(" ", false); } }}>
-            <img src={weaponImage} alt="" className="max-w-20" />
+          <button type="button" className="mobile-action-button" aria-label="Atacar" onContextMenu={(event) => event.preventDefault()} onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); setMobileKey(" ", true); }} onPointerUp={() => setMobileKey(" ", false)} onPointerCancel={() => setMobileKey(" ", false)} onClick={(event) => { if (event.detail === 0) { setMobileKey(" ", true); setMobileKey(" ", false); } }}>
+            <img src={weaponImage} alt="" draggable={false} className="max-w-20" />
           </button>
           <button type="button" className="mobile-action-button" aria-label="Trocar de arma" onPointerDown={(event) => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); setMobileKey("q", true); setMobileKey("q", false); }} onClick={(event) => { if (event.detail === 0) { setMobileKey("q", true); setMobileKey("q", false); } }}>
             <img src={mobileChangeWeaponButton} alt="" className="max-w-20" />
