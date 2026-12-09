@@ -28,8 +28,6 @@ import mobileChangeWeaponButton from "@/assets/mobile/troca-arma.png";
 import mobileFullScreenButton from "@/assets/mobile/full-screen.png";
 import pauseButton from "@/assets/mobile/pause.png";
 
-
-
 import { CHARACTERS, awardCharacterXp, getCharacterProgress, getSelectedCharacterId } from "@/game/characters";
 import { Item } from "@/game/types";
 
@@ -51,11 +49,11 @@ export function GamePage({ mode }: { mode: GameMode }) {
   const [characterId] = useState(getSelectedCharacterId);
   const character = CHARACTERS.find((candidate) => candidate.id === characterId) ?? CHARACTERS[0]!;
   const itemIcons: ItemIcon[] = [
-    { kind: "heart", label: "Vida", src: heartItemSrc },
     { kind: "sword", label: character.id === "eclides" ? "Pistola" : character.id === "kairo" ? "Besta" : "Arma corpo a corpo", src: character.id === "eclides" ? eclidesPistolItemSrc : character.id === "kairo" ? kairoCrossbowItemSrc : character.id === "zhao" ? knifeItemSrc : character.id === "kaya" ? scytheItemSrc : character.id === "josias" ? brassKnucklesItemSrc : swordItemSrc },
-    { kind: "boots", label: "Velocidade", src: speedItemSrc },
     ...(character.id !== "eclides" ? [{ kind: "bow" as const, label: character.id === "kairo" ? "Kasino" : "Arma à distância", src: character.id === "kairo" ? kairoKasinoItemSrc : character.id === "zhao" ? bookDropSrc : character.id === "kaya" ? revolverItemSrc : character.id === "josias" ? hammerItemSrc : crossbowItemSrc }] : []),
     ...(character.id === "eclides" ? [{ kind: "bombCase" as const, label: "Maleta de bombas", src: eclidesBombCaseSrc }] : []),
+    { kind: "boots", label: "Velocidade", src: speedItemSrc },
+    { kind: "heart", label: "Vida", src: heartItemSrc },
     { kind: "guizo", label: "Guizo", src: guizoItemSrc },
     { kind: "runa", label: "Lupa", src: lupasItemSrc },
   ];
@@ -249,7 +247,7 @@ function CounterItens({ itemIcons, hud }: { itemIcons: ItemIcon[], hud: HUD }) {
   return (
     <div className="mobile-item-counters pointer-events-none absolute right-5 bottom-4 flex max-w-64 flex-wrap gap-x-3 gap-y-1 rounded px-2 py-1.5" aria-label="Itens coletados durante a partida">
       {itemIcons.map(({ kind, label, src }) => <div key={kind} className="flex items-center gap-1" title={`${label}: ${hud.itemCounts[kind]}`} aria-label={`${label}: ${hud.itemCounts[kind]}`}>
-        <img className="w-10 max-h-8 object-contain" src={src} alt="" />
+        <img className="w-10 max-w-8 max-h-8 object-contain" src={src} alt="" />
         <span className="text-md font-title font-semibold tabular-nums text-primary">{hud.itemCounts[kind]}</span>
       </div>)}
     </div>
