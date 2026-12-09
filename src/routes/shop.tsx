@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Coffee } from "lucide-react";
-import coffeeSprite from "@/assets/itens/sprite-cafe.png";
+import coffeeSprite from "@/assets/itens/sprite-cafe.webp";
 import { CHARACTERS, saveSelectedCharacter } from "@/game/characters";
 import { getCoffeeCount, isCharacterUnlocked, purchaseCharacter } from "@/game/coffee";
 

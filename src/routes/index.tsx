@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Maximize, Minimize } from "lucide-react";
-import coffeeSprite from "@/assets/itens/sprite-cafe.png";
-import maskSrc from "@/assets/characters/Mascara.png"
+import coffeeSprite from "@/assets/itens/sprite-cafe.webp";
+import maskSrc from "@/assets/characters/Mascara.webp"
 import { CHARACTERS, getCharacterProgress, getSelectedCharacterId } from "@/game/characters";
 import { CharacterSelectModal } from "@/components/CharacterSelectModal";
 import { getCoffeeCount } from "@/game/coffee";
-import dungeonIcon from "@/assets/menu/menu-dungeon.png"
-import wavesIcon from "@/assets/menu/menu-waves.png"
-import lojaIcon from "@/assets/menu/menu-loja.png"
+import dungeonIcon from "@/assets/menu/menu-dungeon.webp"
+import wavesIcon from "@/assets/menu/menu-waves.webp"
+import lojaIcon from "@/assets/menu/menu-loja.webp"
 import testIcon from "@/assets/menu/menu-teste.webp"
 
 
