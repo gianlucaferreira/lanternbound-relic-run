@@ -95,6 +95,7 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     bat: mkImg(ENEMIES.bat.sprite),
     boss: mkImg(ENEMIES.boss.sprite),
     bishop: mkImg(ENEMIES.bishop.sprite),
+    caspian: mkImg(ENEMIES.caspian.sprite),
     ork: mkImg(ENEMIES.ork.sprite),
     scarecrow: mkImg(ENEMIES.scarecrow.sprite),
     scarecrowHit: mkImg(SCARECROW_HIT_SPRITE),
@@ -876,8 +877,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           ctx.fillText(`-${damageValue}`, sx, damageY);
           ctx.restore();
         }
-        const lift2 = e.kind === "boss" || e.kind === "bishop" ? size - s * 0.7 - 10 : 0;
-        if (e.kind === "boss" || e.kind === "bishop") { ctx.fillStyle = "#222"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60, 6); ctx.fillStyle = e.kind === "bishop" ? "#a58cff" : "#e84a5f"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60 * (e.hp / e.max), 6); }
+        const isBoss = e.kind === "boss" || e.kind === "bishop" || e.kind === "caspian";
+        const lift2 = isBoss ? size - s * 0.7 - 10 : 0;
+        if (isBoss) { ctx.fillStyle = "#222"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60, 6); ctx.fillStyle = e.kind === "bishop" ? "#a58cff" : e.kind === "caspian" ? "#5edb86" : "#e84a5f"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60 * (e.hp / e.max), 6); }
       }
     });
     for (const shot of projectiles) list.push({

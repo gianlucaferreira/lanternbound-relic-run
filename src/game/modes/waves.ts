@@ -14,9 +14,9 @@ export function spawnWave(room: Room, wave: number, rnd: RandomBetween, say: (me
   if (wave % 10 === 0) {
     const hp = (30 + (wave / 10 - 1) * 12) * healthMultiplier;
     const [x, y] = corners[Math.floor(Math.random() * corners.length)]!;
-    const boss = rnd(0, 2) < 1 ? "boss" : "bishop";
-    room.enemies.push(createEnemy(boss, x, y, { hp, spd: 1.7 + wave * 0.015 }));
-    say(`${boss === "boss" ? "Luke" : "O Bispo"} chegou na onda ${wave}!`);
+    const boss = (["boss", "bishop", "caspian"] as const)[Math.floor(rnd(0, 3))]!;
+    room.enemies.push(createEnemy(boss, x, y, { hp, spd: boss === "caspian" ? 0.65 : 1.7 + wave * 0.015 }));
+    say(`${boss === "boss" ? "Luke" : boss === "bishop" ? "O Bispo" : "Caspian"} chegou na onda ${wave}!`);
     return;
   }
   const count = Math.min(3 + Math.floor(wave * 0.8), 18);

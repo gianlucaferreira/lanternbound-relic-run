@@ -32,8 +32,10 @@ export function generateDungeon(
   const farthest = [...distances.entries()].sort((a, b) => b[1] - a[1])[0]![0];
   const bossRoom = rooms.get(farthest)!;
   bossRoom.kind = "boss";
-  // Same boss appearance across phases, with a tougher encounter each time.
-  bossRoom.enemies = [createEnemy(phase === 8 ? "boss" : "bishop", 5.5, 4, { hp: 30 + (phase - 1) * 15, spd: phase === 8 ? 2.5 : 1.7 + (phase - 1) * 0.2 })];
+  // Luke is exclusive to the final phase; earlier phases choose between
+  // Caspian and the Bishop, with tougher encounters as phases advance.
+  const boss = phase === 8 ? "boss" : Math.random() < 0.5 ? "caspian" : "bishop";
+  bossRoom.enemies = [createEnemy(boss, 5.5, 4, { hp: 30 + (phase - 1) * 15, spd: phase === 8 ? 2.5 : boss === "caspian" ? 0.65 : 1.7 + (phase - 1) * 0.2 })];
   bossRoom.items = [];
 }
 

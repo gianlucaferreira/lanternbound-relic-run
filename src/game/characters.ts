@@ -46,6 +46,7 @@ import slimeSprite from "@/assets/villains/Comum/sprite-slime.webp";
 import batSprite from "@/assets/villains/Comum/sprite-bat.webp";
 import bossSprite from "@/assets/villains/Boss/Luke/Sprite/Luke.webp";
 import bishopSprite from "@/assets/villains/Boss/Bispo/Sprite/Bispo.webp";
+import caspianSprite from "@/assets/villains/Boss/Caspian/Caspian.webp";
 import crossProjectileSprite from "@/assets/villains/Boss/Bispo/Item/Cruz-projetil.webp";
 import orkSprite from "@/assets/villains/Comum/ork.webp";
 import scarecrowIdleSprite from "@/assets/characters/Espantalho/Espantalho-1.webp";
@@ -59,7 +60,7 @@ import { isCharacterUnlocked } from "./coffee";
 export type WeaponKind = "primary" | "special";
 export type WeaponStyle = "melee" | "ranged";
 export type CharacterId = "jeff" | "kaya" | "josias" | 'zhao' | 'kairo' | 'mister' | 'ayame' | 'eclides';
-export type EnemyId = "slime" | "bat" | "boss" | "bishop" | "ork" | "scarecrow";
+export type EnemyId = "slime" | "bat" | "boss" | "bishop" | "caspian" | "ork" | "scarecrow";
 export type CharacterDefinition = {
   id: CharacterId;
   name: string;
@@ -114,6 +115,7 @@ export const ENEMIES: Record<EnemyId, EnemyDefinition> = {
   bat: { id: "bat", name: "Morcego", sprite: batSprite, hp: 2, speed: 0, radius: 0.52, ranged: true, contactDamage: 1 },
   boss: { id: "boss", name: "Luke", sprite: bossSprite, hp: 30, speed: 1.7, radius: 0.5, ranged: false, contactDamage: 3 },
   bishop: { id: "bishop", name: "O Bispo", sprite: bishopSprite, hp: 30, speed: 1.7, radius: 0.5, ranged: false, contactDamage: 1 },
+  caspian: { id: "caspian", name: "Caspian", sprite: caspianSprite, hp: 30, speed: 0.65, radius: 0.5, ranged: false, contactDamage: 5 },
   ork: { id: "ork", name: "Ork", sprite: orkSprite, hp: 12, speed: 0, radius: 0.58, ranged: false, contactDamage: 1 },
   scarecrow: { id: "scarecrow", name: "Espantalho", sprite: scarecrowIdleSprite, hp: 100, speed: 0, radius: 0.62, ranged: false, contactDamage: 0 },
 };
