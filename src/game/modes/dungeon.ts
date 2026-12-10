@@ -32,10 +32,13 @@ export function generateDungeon(
   const farthest = [...distances.entries()].sort((a, b) => b[1] - a[1])[0]![0];
   const bossRoom = rooms.get(farthest)!;
   bossRoom.kind = "boss";
-  // Luke is exclusive to the final phase; earlier phases choose between
-  // Caspian and the Bishop, with tougher encounters as phases advance.
-  const boss = phase === 8 ? "boss" : Math.random() < 0.5 ? "caspian" : "bishop";
-  bossRoom.enemies = [createEnemy(boss, 5.5, 4, { hp: 30 + (phase - 1) * 15, spd: phase === 8 ? 2.5 : boss === "caspian" ? 0.65 : 1.7 + (phase - 1) * 0.2 })];
+  // Guarantee the paired Cavalos encounter during a run; Luke remains exclusive
+  // to the final phase, while the other phases keep a random boss selection.
+  const boss = phase === 8 ? "boss" : phase === 4 ? "horses" : (["caspian", "bishop", "horses"] as const)[Math.floor(Math.random() * 3)]!;
+  const hp = 30 + (phase - 1) * 15;
+  bossRoom.enemies = boss === "horses"
+    ? [createEnemy("horseOne", 4.6, 4, { hp, spd: 1.8 + (phase - 1) * 0.12 }), createEnemy("horseTwo", 6.4, 4, { hp, spd: 1.8 + (phase - 1) * 0.12 })]
+    : [createEnemy(boss, 5.5, 4, { hp, spd: phase === 8 ? 2.5 : boss === "caspian" ? 0.65 : 1.7 + (phase - 1) * 0.2 })];
   bossRoom.items = [];
 }
 

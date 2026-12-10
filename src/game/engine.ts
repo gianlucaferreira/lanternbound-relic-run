@@ -96,6 +96,8 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
     boss: mkImg(ENEMIES.boss.sprite),
     bishop: mkImg(ENEMIES.bishop.sprite),
     caspian: mkImg(ENEMIES.caspian.sprite),
+    horseOne: mkImg(ENEMIES.horseOne.sprite),
+    horseTwo: mkImg(ENEMIES.horseTwo.sprite),
     ork: mkImg(ENEMIES.ork.sprite),
     scarecrow: mkImg(ENEMIES.scarecrow.sprite),
     scarecrowHit: mkImg(SCARECROW_HIT_SPRITE),
@@ -512,7 +514,29 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
         continue;
       }
 
-      if (e.kind === "bishop") {
+      if (e.kind === "horseOne" || e.kind === "horseTwo") {
+        e.moveT += dt;
+        const phase = e.moveT % 5.2;
+        if (phase < 3.4) {
+          // Circle while widening the gap, then turn back toward the player.
+          const radial = Math.max(-0.4, Math.min(1.1, (3.8 - d) * 0.8));
+          const direction = e.kind === "horseOne" ? 1 : -1;
+          let moveX = (dx / d) * radial - (dy / d) * direction * 0.9;
+          let moveY = (dy / d) * radial + (dx / d) * direction * 0.9;
+          if (e.x < 1.4) moveX += 1.5;
+          if (e.x > W - 1.4) moveX -= 1.5;
+          if (e.y < 1.4) moveY += 1.5;
+          if (e.y > W - 1.4) moveY -= 1.5;
+          const length = Math.hypot(moveX, moveY) || 1;
+          e.x += moveX / length * e.spd * dt;
+          e.y += moveY / length * e.spd * dt;
+        } else {
+          // Commit to a short charge at the player's current position.
+          if (phase < 3.5) { e.jumpDx = dx / d; e.jumpDy = dy / d; }
+          e.x += (e.jumpDx ?? dx / d) * e.spd * 2.2 * dt;
+          e.y += (e.jumpDy ?? dy / d) * e.spd * 2.2 * dt;
+        }
+      } else if (e.kind === "bishop") {
         // Correct inward when too far away and keep a steady orbit direction.
         e.moveT += dt;
         const desiredRange = 3.2;
@@ -877,9 +901,9 @@ export function startGame(canvas: HTMLCanvasElement, onHud: (h: HUD) => void, mo
           ctx.fillText(`-${damageValue}`, sx, damageY);
           ctx.restore();
         }
-        const isBoss = e.kind === "boss" || e.kind === "bishop" || e.kind === "caspian";
+        const isBoss = e.kind === "boss" || e.kind === "bishop" || e.kind === "caspian" || e.kind === "horseOne" || e.kind === "horseTwo";
         const lift2 = isBoss ? size - s * 0.7 - 10 : 0;
-        if (isBoss) { ctx.fillStyle = "#222"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60, 6); ctx.fillStyle = e.kind === "bishop" ? "#a58cff" : e.kind === "caspian" ? "#5edb86" : "#e84a5f"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60 * (e.hp / e.max), 6); }
+        if (isBoss) { ctx.fillStyle = "#222"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60, 6); ctx.fillStyle = e.kind === "bishop" ? "#a58cff" : e.kind === "caspian" ? "#5edb86" : e.kind === "horseOne" ? "#d9b568" : e.kind === "horseTwo" ? "#8eb5d0" : "#e84a5f"; ctx.fillRect(sx - 30, sy - lift - lift2 - s - 14, 60 * (e.hp / e.max), 6); }
       }
     });
     for (const shot of projectiles) list.push({
